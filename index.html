@@ -2451,6 +2451,523 @@
             .hero-cutout, .ez-tag { opacity: 1; transform: none; }
         }
 
+        /* =========================================================
+           MAPA INTERACTIVO DE LA OREJA
+           ========================================================= */
+        .ear-map {
+            display: grid;
+            gap: 1.2rem;
+            align-items: center;
+            background: linear-gradient(160deg, var(--cream-pure) 0%, var(--cream) 60%, var(--sand) 100%);
+            border: 1px solid var(--champagne);
+            border-radius: var(--radius-md);
+            padding: clamp(1.25rem, 3.5vw, 2.4rem);
+            margin-bottom: 1.6rem;
+            animation: pageEnter 0.45s var(--ease);
+        }
+        .ear-map.is-hidden { display: none; }
+        .ear-stage-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+        .ear-stage { position: relative; width: min(100%, 250px); }
+        .ear-stage > img { width: 100%; height: auto; display: block; filter: drop-shadow(0 22px 30px rgba(59, 42, 32, 0.18)); }
+        .ear-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+        .ear-lines line { stroke: var(--gold); stroke-width: 0.6; stroke-dasharray: 1.4 1.2; opacity: 0; transition: opacity 0.4s; }
+        .ear-lines.show line { opacity: 1; }
+        .spot {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            margin: -15px 0 0 -15px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            transition: transform 0.45s var(--ease), opacity 0.4s;
+            z-index: 2;
+        }
+        .spot::before {
+            content: "";
+            position: absolute;
+            inset: 9px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #FFF6DC, #E3B75E 45%, #9C6E1F);
+            box-shadow: 0 0 0 2px rgba(255, 252, 246, 0.95), 0 4px 10px rgba(76, 48, 18, 0.45);
+            transition: transform 0.35s var(--ease);
+        }
+        .spot::after {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 250, 235, 0.95);
+            animation: spotPing 2.6s var(--ease) infinite;
+            animation-delay: calc(var(--i) * 0.17s);
+        }
+        .spot:hover::before, .spot.active::before { transform: scale(1.4); }
+        .spot.active { z-index: 3; }
+        .spot.active::after { border-color: var(--gold-bright); animation-duration: 1.4s; }
+        .spot.dim { opacity: 0.2; transform: scale(0.8); pointer-events: none; }
+        .spot .tip {
+            position: absolute;
+            bottom: calc(100% + 2px);
+            left: 50%;
+            transform: translate(-50%, 6px);
+            white-space: nowrap;
+            background: var(--cocoa);
+            color: var(--cream-pure);
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 0.26rem 0.6rem;
+            border-radius: var(--radius-pill);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.35s var(--ease);
+        }
+        .spot.active .tip, .spot:focus-visible .tip { opacity: 1; transform: translate(-50%, 0); }
+        @media (hover: hover) { .spot:hover .tip { opacity: 1; transform: translate(-50%, 0); } }
+        @keyframes spotPing { 0% { transform: scale(0.7); opacity: 1; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
+        .ear-hint { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.7rem; letter-spacing: 0.06em; color: var(--cocoa-faint); }
+        .ear-hint span { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF6DC, #E3B75E 45%, #9C6E1F); }
+
+        .ear-panel { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+        .ear-title { font-size: clamp(1.6rem, 4vw, 2.2rem); color: var(--cocoa); line-height: 1.05; }
+        .ear-zone-toggle { display: inline-flex; width: fit-content; max-width: 100%; padding: 4px; gap: 2px; background: var(--cream-pure); border: 1px solid var(--line); border-radius: var(--radius-pill); }
+        .ear-zone-toggle button { padding: 0.42rem 0.95rem; border-radius: var(--radius-pill); font-size: 0.76rem; font-weight: 500; color: var(--cocoa-soft); transition: background 0.3s var(--ease), color 0.3s; }
+        .ear-zone-toggle button:hover { color: var(--cocoa); }
+        .ear-zone-toggle button[aria-pressed="true"] { background: var(--olive); color: var(--cream-pure); }
+
+        .ear-card { background: var(--cream-pure); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 1.1rem 1.15rem; box-shadow: 0 14px 30px rgba(59, 42, 32, 0.06); }
+        .ec-inner { display: grid; gap: 0.95rem; transition: opacity 0.25s ease, transform 0.4s var(--ease); }
+        .ear-card.swap .ec-inner { opacity: 0; transform: translateY(8px); }
+        .ec-head { display: flex; align-items: center; gap: 0.9rem; }
+        .ec-head img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 3px var(--cream-pure), 0 0 0 4px var(--champagne); }
+        .ec-zone { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--gold-deep); font-weight: 600; }
+        .ec-head h4 { font-size: 1.7rem; line-height: 1.05; color: var(--cocoa); }
+        .ec-head p { font-size: 0.74rem; color: var(--cocoa-soft); margin-top: 0.1rem; }
+        .ec-specs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
+        .ec-specs > div { display: flex; flex-direction: column; gap: 0.12rem; background: var(--cream); border-radius: var(--radius-sm); padding: 0.6rem 0.65rem; }
+        .ec-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 0.8rem; flex-wrap: wrap; border-top: 1px dashed var(--line-strong); padding-top: 0.85rem; }
+        .ec-from { font-size: 0.7rem; color: var(--cocoa-faint); }
+        .ec-from strong { display: block; font-family: var(--font-serif); font-style: italic; font-weight: 500; font-size: 1.9rem; line-height: 1; color: var(--cocoa); }
+        .ec-actions { display: flex; gap: 0.45rem; }
+        .ec-btn { padding: 0.55rem 1rem; border-radius: var(--radius-pill); background: var(--cocoa); color: var(--cream-pure); font-size: 0.76rem; font-weight: 500; transition: background 0.25s ease, transform 0.25s var(--ease); }
+        .ec-btn:hover { background: var(--olive); transform: translateY(-1px); }
+        .ec-btn.ghost { background: transparent; color: var(--cocoa); border: 1px solid var(--line-strong); }
+        .ec-btn.ghost:hover { border-color: var(--gold); background: var(--cream); }
+
+        .results-line { display: flex; align-items: baseline; gap: 0.6rem; margin: 0 0 0.9rem; }
+        .results-line strong { font-family: var(--font-serif); font-style: italic; font-weight: 500; font-size: 1.35rem; color: var(--olive); }
+        .results-line span { font-size: 0.72rem; color: var(--cocoa-faint); letter-spacing: 0.04em; }
+        .results-line::after { content: ""; flex: 1; height: 1px; background: var(--line); align-self: center; }
+        #catalog-grid .catalog-group-heading:first-child { margin-top: 0; }
+
+        .piercing-card.flash { animation: cardFlash 1.6s var(--ease); }
+        @keyframes cardFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(189, 146, 66, 0); } 25% { box-shadow: 0 0 0 4px rgba(189, 146, 66, 0.45); border-color: var(--gold); } }
+        .card-unit-label { display: none; }
+        .card-bottom { justify-content: flex-end; }
+
+        @media (min-width: 768px) {
+            .ear-map { grid-template-columns: 0.8fr 1.2fr; gap: 2.4rem; }
+            .ear-stage { width: min(100%, 300px); }
+        }
+        @media (max-width: 767px) {
+            .ear-map { display: flex; flex-direction: column; align-items: stretch; }
+            .ear-panel { display: contents; }
+            .ear-panel > .section-kicker { order: 0; }
+            .ear-title { order: 1; margin-top: -0.4rem; }
+            .ear-stage-wrap { order: 2; }
+            .ear-zone-toggle { order: 3; align-self: center; }
+            .ear-card { order: 4; }
+            .ear-stage { width: min(100%, 215px); }
+        }
+        @media (max-width: 420px) {
+            .ec-specs { grid-template-columns: 1fr 1fr; }
+            .ec-specs > div:last-child { grid-column: 1 / -1; }
+            .ec-actions { width: 100%; }
+            .ec-btn { flex: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .spot::after, .piercing-card.flash, .ear-map { animation: none !important; }
+        }
+
+        /* =========================================================
+           2026 · DIRECCIÓN EDITORIAL (CATÁLOGOS DE JOYERÍA)
+           ========================================================= */
+        .round-nav {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-grid;
+            place-items: center;
+            border: 1px solid var(--line-strong);
+            background: rgba(255, 255, 255, 0.75);
+            color: var(--cocoa);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: background 0.3s var(--ease), border-color 0.3s, color 0.3s, transform 0.3s var(--ease);
+        }
+        .round-nav:hover { background: var(--cocoa); border-color: var(--cocoa); color: var(--cream-pure); }
+        .round-nav:active { transform: scale(0.94); }
+
+        /* ---------- Estrellas de portada: estrella dorada que gira, sin recortes */
+        .hero-stars-bg { mix-blend-mode: normal; }
+        .hero-star-gif {
+            --glow: drop-shadow(0 10px 18px rgba(138, 97, 30, 0.22));
+            transform: none;
+            backface-visibility: visible;
+            filter: var(--glow);
+            animation: starSpin var(--spin, 7s) linear infinite;
+            animation-delay: var(--spin-delay, 0s);
+        }
+        @keyframes starSpin {
+            0%   { transform: rotateY(0deg);   filter: var(--glow) brightness(1); }
+            25%  { filter: var(--glow) brightness(1.16); }
+            50%  { transform: rotateY(180deg); filter: var(--glow) brightness(0.94); }
+            75%  { filter: var(--glow) brightness(1.16); }
+            100% { transform: rotateY(360deg); filter: var(--glow) brightness(1); }
+        }
+        .star-gif-1 { --spin: 6.5s; }
+        .star-gif-2 { --spin: 8s; --spin-delay: -2s; }
+        .star-gif-3 { --spin: 10s; --spin-delay: -4s; opacity: 0.55; }
+        .star-gif-4 { --spin: 9s; --spin-delay: -6s; opacity: 0.7; }
+
+        /* ---------- Inicio: índice editorial */
+        .home-hub { padding-top: clamp(2.6rem, 6vw, 4.5rem); }
+        .hub-head { margin-bottom: 1.2rem; }
+        .hub-head .section-kicker { color: var(--cocoa-faint); letter-spacing: 0.3em; }
+        .home-index { border-top: 1px solid var(--line-strong); }
+        .hi-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 2.2rem 1fr auto;
+            align-items: center;
+            gap: 0.9rem;
+            text-align: left;
+            padding: 1.05rem 0.1rem;
+            border-bottom: 1px solid var(--line-strong);
+            position: relative;
+            overflow: hidden;
+        }
+        .hi-row::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 1px;
+            background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.7s var(--ease);
+        }
+        .hi-num { font-size: 0.66rem; letter-spacing: 0.14em; color: var(--cocoa-faint); font-weight: 600; }
+        .hi-title {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-weight: 400;
+            font-size: clamp(1.65rem, 4.6vw, 2.7rem);
+            line-height: 1.05;
+            color: var(--cocoa);
+            transition: transform 0.55s var(--ease), color 0.35s;
+        }
+        .hi-desc { display: none; font-size: 0.8rem; color: var(--cocoa-soft); }
+        .hi-thumb { width: 54px; height: 54px; border-radius: 10px; overflow: hidden; background: var(--sand); display: block; }
+        .hi-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .hi-arrow { display: none; }
+        .hi-row:hover::before, .hi-row:focus-visible::before { transform: scaleX(1); }
+        .hi-row:hover .hi-title { transform: translateX(10px); color: var(--olive); }
+
+        .hi-preview {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 230px;
+            height: 290px;
+            border-radius: 16px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 500;
+            background: radial-gradient(circle at 50% 40%, #FFFFFF, var(--sand));
+            box-shadow: 0 30px 60px rgba(59, 42, 32, 0.22);
+            opacity: 0;
+            clip-path: inset(18% 18% 18% 18% round 16px);
+            transition: opacity 0.35s ease, clip-path 0.6s var(--ease);
+            will-change: transform;
+        }
+        .hi-preview.show { opacity: 1; clip-path: inset(0 0 0 0 round 16px); }
+        .hi-preview img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.2s var(--ease); }
+        .hi-preview.show img { transform: scale(1); }
+        .hi-preview.is-cutout img { object-fit: contain; padding: 12%; filter: drop-shadow(0 14px 18px rgba(138, 97, 30, 0.25)); }
+
+        /* ---------- Inicio: zonas como fotografía vertical */
+        .zone-strip-head { margin-top: clamp(2.6rem, 6vw, 4rem); }
+        .zone-strip {
+            grid-template-columns: none;
+            grid-auto-flow: column;
+            grid-auto-columns: 40%;
+            gap: 12px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            margin-right: -1.2rem;
+            padding-right: 1.2rem;
+        }
+        .zone-strip::-webkit-scrollbar { display: none; }
+        .zone-orb { align-items: flex-start; text-align: left; padding: 0; scroll-snap-align: start; gap: 0.05rem; }
+        .zone-orb-img { width: 100%; aspect-ratio: 3 / 4; border-radius: 14px; box-shadow: none; margin-bottom: 0.65rem; background: var(--sand); }
+        .zone-orb:hover .zone-orb-img { transform: none; box-shadow: none; }
+        .zone-orb:hover .zone-orb-img img { transform: scale(1.06); }
+        .zone-orb strong { font-size: 1.2rem; }
+        .zone-orb strong::after { content: " →"; font-family: var(--font-sans); font-style: normal; font-size: 0.8rem; opacity: 0; display: inline-block; transform: translateX(-6px); transition: opacity 0.3s, transform 0.4s var(--ease); }
+        .zone-orb:hover strong::after { opacity: 1; transform: none; }
+
+        /* ---------- Servicios: inspiración en transición */
+        .inspo-block {
+            display: grid;
+            gap: 1.4rem;
+            margin-top: 2.4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--line);
+        }
+        .inspo-stage {
+            position: relative;
+            aspect-ratio: 4 / 5;
+            width: 100%;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: var(--sand);
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .inspo-slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 1.1s ease; }
+        .inspo-slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.4s var(--ease); pointer-events: none; }
+        .inspo-slide.is-active { opacity: 1; z-index: 2; }
+        .inspo-slide.was-active { z-index: 1; opacity: 1; }
+        .inspo-slide.is-active img { transform: scale(1); animation: kenBurns 7s ease-out forwards; }
+        @keyframes kenBurns { from { transform: scale(1.06); } to { transform: scale(1.0) translateY(-1.5%); } }
+        .inspo-slide.is-cutout { background: radial-gradient(circle at 50% 45%, #FFFFFF, var(--sand) 75%); }
+        .inspo-slide.is-cutout img { object-fit: contain; padding: 6%; filter: drop-shadow(0 20px 26px rgba(59, 42, 32, 0.18)); }
+        .inspo-progress { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; height: 2px; background: rgba(255, 255, 255, 0.4); z-index: 3; border-radius: 2px; overflow: hidden; }
+        .inspo-progress i { display: block; height: 100%; width: 100%; background: var(--cream-pure); transform-origin: left; transform: scaleX(0); }
+        @keyframes inspoBar { to { transform: scaleX(1); } }
+
+        .inspo-side { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+        .inspo-heading { font-size: clamp(1.7rem, 4vw, 2.3rem); color: var(--cocoa); }
+        .inspo-caption { display: grid; gap: 0.25rem; transition: opacity 0.26s ease, transform 0.4s var(--ease); }
+        .inspo-caption.swap { opacity: 0; transform: translateY(6px); }
+        .inspo-count { font-size: 0.68rem; letter-spacing: 0.16em; color: var(--cocoa-faint); }
+        .inspo-count b { color: var(--gold-deep); font-weight: 600; }
+        .inspo-caption strong { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: clamp(1.5rem, 3.4vw, 2rem); line-height: 1.1; color: var(--cocoa); }
+        .inspo-zone { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.18em; color: var(--olive); font-weight: 600; }
+        .inspo-caption p { font-size: 0.86rem; color: var(--cocoa-soft); max-width: 36ch; }
+        .inspo-thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+        .inspo-thumb { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--sand); opacity: 0.55; outline: 1px solid transparent; outline-offset: 2px; transition: opacity 0.3s, outline-color 0.3s; }
+        .inspo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .inspo-thumb.is-cutout img { object-fit: contain; }
+        .inspo-thumb:hover { opacity: 0.85; }
+        .inspo-thumb.is-active { opacity: 1; outline-color: var(--gold); }
+        .inspo-nav { display: flex; gap: 0.5rem; }
+
+        /* ---------- Catálogo: barra, selector de material y fichas */
+        .cat-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 1.2rem; margin-bottom: 1.2rem; }
+        .cat-toolbar .results-line { margin: 0; flex: 1 1 220px; }
+        .mat-seg {
+            --k: 2;
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            padding: 3px;
+            border-radius: var(--radius-pill);
+            background: var(--cream-pure);
+            border: 1px solid var(--line-strong);
+            min-width: 280px;
+        }
+        .mat-seg button { position: relative; z-index: 1; padding: 0.45rem 0.8rem; font-size: 0.74rem; font-weight: 500; color: var(--cocoa-soft); border-radius: var(--radius-pill); transition: color 0.35s; white-space: nowrap; }
+        .mat-seg button[aria-pressed="true"] { color: var(--cream-pure); }
+        .mat-ind {
+            position: absolute;
+            top: 3px;
+            bottom: 3px;
+            left: 3px;
+            width: calc((100% - 6px) / 3);
+            border-radius: var(--radius-pill);
+            background: var(--cocoa);
+            transform: translateX(calc(var(--k) * 100%));
+            transition: transform 0.5s var(--ease);
+        }
+
+        .catalog-grid { gap: 2.2rem 1.2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .piercing-card.pc { background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none; overflow: visible; }
+        .piercing-card.pc:hover { transform: none; box-shadow: none; }
+        .pc-media {
+            position: relative;
+            display: block;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--sand);
+            cursor: pointer;
+        }
+        .pc-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease), filter 0.6s; }
+        .pc-quick {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            padding: 0.6rem;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--cocoa);
+            text-align: center;
+            transform: translateY(calc(100% + 14px));
+            transition: transform 0.55s var(--ease);
+        }
+        .pc-info { display: flex; flex-direction: column; gap: 0.2rem; width: 100%; text-align: left; padding: 0.75rem 0.1rem 0; cursor: pointer; }
+        .pc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; }
+        .pc-name { font-family: var(--font-serif); font-style: italic; font-size: 1.2rem; line-height: 1.1; color: var(--cocoa); }
+        .pc-price { font-family: var(--font-serif); font-size: 1.05rem; color: var(--cocoa); font-variant-numeric: tabular-nums; white-space: nowrap; transition: color 0.3s; }
+        .pc-price.is-changing { color: var(--gold-deep); }
+        .pc-zone { font-size: 0.66rem; color: var(--cocoa-faint); letter-spacing: 0.02em; }
+        .pc-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; font-size: 0.68rem; color: var(--cocoa-soft); margin-top: 0.2rem; }
+        .pc-meta .pain-bar { margin: 0; }
+        .pc-meta i { width: 3px; height: 3px; border-radius: 50%; background: var(--champagne); }
+        .pc-flag { font-size: 0.62rem; color: var(--clay); font-weight: 600; letter-spacing: 0.02em; margin-top: 0.1rem; }
+        @media (hover: hover) {
+            .pc:hover .pc-media img { transform: scale(1.06); }
+            .pc:hover .pc-quick { transform: none; }
+        }
+        .catalog-group-heading { margin-top: 1.2rem; }
+
+        /* ---------- Ficha rápida */
+        .qv {
+            border: 0;
+            padding: 0;
+            margin: auto;
+            width: min(980px, 94vw);
+            max-width: none;
+            max-height: min(88vh, 700px);
+            height: min(88vh, 640px);
+            border-radius: 24px;
+            background: var(--cream-pure);
+            color: var(--cocoa);
+            overflow: hidden;
+            box-shadow: 0 40px 90px rgba(30, 20, 12, 0.35);
+        }
+        .qv::backdrop { background: rgba(42, 30, 22, 0.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+        .qv[open] { animation: qvIn 0.55s var(--ease); }
+        .qv[open]::backdrop { animation: fadeIn 0.4s ease; }
+        @keyframes qvIn { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .qv-inner { display: grid; grid-template-columns: 1.05fr 1fr; height: 100%; }
+        .qv-media { position: relative; background: var(--sand); overflow: hidden; touch-action: pan-y; }
+        .qv-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.25s ease, transform 0.7s var(--ease); }
+        .qv-media.swap img { opacity: 0; transform: scale(1.04); }
+        .qv-step { position: absolute; top: 50%; margin-top: -20px; z-index: 2; }
+        .qv-step.prev { left: 14px; }
+        .qv-step.next { right: 14px; }
+        .qv-body { padding: 1.6rem 1.9rem 1.8rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1.15rem; transition: opacity 0.22s ease, transform 0.35s var(--ease); }
+        .qv-body.swap { opacity: 0; transform: translateX(8px); }
+        .qv-top { display: flex; justify-content: space-between; align-items: center; }
+        .qv-crumb { font-size: 0.64rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cocoa-faint); font-weight: 600; }
+        .qv-close { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-strong); transition: background 0.25s, color 0.25s, transform 0.4s var(--ease); }
+        .qv-close:hover { background: var(--cocoa); color: var(--cream-pure); transform: rotate(90deg); }
+        .qv-headline h3 { font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 400; line-height: 1; }
+        .qv-zone { font-size: 0.8rem; color: var(--cocoa-soft); margin-top: 0.35rem; }
+        .qv-price-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+        .qv-price { font-family: var(--font-serif); font-size: 2.3rem; line-height: 1; font-variant-numeric: tabular-nums; transition: color 0.3s; }
+        .qv-price.is-changing { color: var(--gold-deep); }
+        .qv-price-note { font-size: 0.66rem; color: var(--cocoa-faint); text-align: right; line-height: 1.4; }
+        .qv-mats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
+        .qv-mat { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; padding: 0.6rem 0.75rem; border-radius: 12px; border: 1px solid var(--line-strong); text-align: left; transition: border-color 0.3s, background 0.3s, box-shadow 0.3s; }
+        .qv-mat span { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cocoa-soft); font-weight: 600; }
+        .qv-mat b { font-family: var(--font-serif); font-weight: 500; font-size: 1.05rem; }
+        .qv-mat:hover { border-color: var(--gold); }
+        .qv-mat[aria-pressed="true"] { border-color: var(--cocoa); box-shadow: inset 0 0 0 1px var(--cocoa); background: var(--cream); }
+        .qv-specs { display: grid; gap: 0; }
+        .qv-specs > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.8rem; align-items: center; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+        .qv-specs dt { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--cocoa-faint); font-weight: 600; }
+        .qv-specs dd { font-size: 0.86rem; color: var(--cocoa); display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+        .qv-flag { font-size: 0.64rem; font-weight: 600; color: var(--clay); background: var(--clay-bg); padding: 0.16rem 0.55rem; border-radius: var(--radius-pill); }
+        .qv-flag[hidden] { display: none; }
+        .qv-meter { display: inline-grid; grid-template-columns: repeat(10, 7px); gap: 3px; height: 14px; align-items: end; }
+        .qv-meter i { display: block; height: 100%; border-radius: 2px; background: var(--sand); transform-origin: bottom; }
+        .qv-meter i.on { background: linear-gradient(180deg, var(--gold-bright), var(--gold-deep)); }
+        .qv-meter.go i.on { animation: meterIn 0.5s var(--ease) both; animation-delay: calc(var(--n) * 45ms + 0.15s); }
+        @keyframes meterIn { from { transform: scaleY(0.15); opacity: 0.3; } to { transform: none; opacity: 1; } }
+        .qv-note { font-size: 0.76rem; color: var(--cocoa-soft); line-height: 1.5; padding-left: 0.8rem; border-left: 2px solid var(--gold); }
+        .qv-note[hidden] { display: none; }
+        .qv-actions { display: grid; gap: 0.55rem; margin-top: auto; }
+        .qv-book { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.95rem 1.2rem; border-radius: var(--radius-pill); background: var(--cocoa); color: var(--cream-pure); font-size: 0.84rem; font-weight: 500; transition: background 0.3s; }
+        .qv-book:hover { background: var(--olive); }
+        .qv-ask { text-align: center; font-size: 0.76rem; color: var(--cocoa-soft); text-decoration: underline; text-underline-offset: 3px; padding: 0.3rem; }
+        .qv-ask:hover { color: var(--olive); }
+
+        /* ---------- Promos: tarjeta de diseño a lo ancho */
+        .promos-extra { grid-template-columns: 1fr !important; }
+
+        /* ---------- Aparición al desplazar */
+        .rv { opacity: 0; transform: translateY(18px); transition: opacity 0.9s var(--ease), transform 1s var(--ease); transition-delay: var(--rd, 0ms); }
+        .rv.in { opacity: 1; transform: none; }
+
+        @media (min-width: 640px) {
+            .zone-strip { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; margin-right: 0; padding-right: 0; }
+            .inspo-thumbs { gap: 10px; }
+        }
+        @media (min-width: 768px) {
+            .hi-row { grid-template-columns: 3rem minmax(0, 1fr) auto 44px; padding: 1.25rem 0.2rem; }
+            .hi-desc { display: block; }
+            .hi-thumb { display: none; }
+            .hi-arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--cocoa); transition: background 0.35s var(--ease), color 0.35s, transform 0.45s var(--ease); }
+            .hi-row:hover .hi-arrow { background: var(--cocoa); color: var(--cream-pure); transform: rotate(-45deg); }
+            .inspo-block { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 2.6rem; align-items: center; }
+            .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1024px) {
+            .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.6rem 1.4rem; }
+            .inspo-stage { max-height: 600px; }
+        }
+        @media (max-width: 767px) {
+            .qv {
+                width: 100vw;
+                max-width: 100vw;
+                height: auto;
+                max-height: 92dvh;
+                margin: auto 0 0;
+                border-radius: 22px 22px 0 0;
+            }
+            .qv[open] { animation: sheetUp 0.5s var(--ease); }
+            @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+            .qv-inner { grid-template-columns: 1fr; max-height: 92dvh; overflow-y: auto; height: auto; }
+            .qv-media { aspect-ratio: 1 / 1; max-height: 42dvh; width: 100%; }
+            .qv-body { overflow: visible; padding: 1.2rem 1.2rem 1.6rem; }
+            .qv-specs > div { grid-template-columns: 6.4rem 1fr; }
+            .mat-seg { min-width: 0; width: 100%; }
+            .cat-toolbar .results-line { flex-basis: 100%; }
+        }
+        @media (max-width: 380px) {
+            .catalog-grid { gap: 1.8rem 0.8rem; }
+            .pc-name { font-size: 1.05rem; }
+            .pc-price { font-size: 0.95rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hero-star-gif, .inspo-slide.is-active img, .qv[open], .qv-meter.go i.on { animation: none !important; }
+            .rv { opacity: 1; transform: none; }
+        }
+
+        /* Móvil: estrellas en las esquinas, lejos de títulos y botones */
+        @media (max-width: 639px) {
+            .star-gif-1 { width: 50px; top: 2%; right: 4%; opacity: .8; }
+            .star-gif-2 { width: 46px; bottom: 2%; left: 4%; opacity: .7; }
+            .star-gif-3 { width: 30px; top: 30%; left: 2%; opacity: .4; }
+            .star-gif-4 { width: 34px; bottom: 3%; right: 5%; opacity: .55; }
+        }
+
     </style>
 </head>
 <body class="intro-locked">
@@ -2615,16 +3132,16 @@
             <div class="hero">
                 <div class="hero-stars-bg" aria-hidden="true">
                     <div class="hero-star-gif-wrap star-gif-1">
-                        <img class="hero-star-gif" src="imagenes/estrellas%20redondas.gif" alt="" decoding="async">
+                        <img class="hero-star-gif" src="imagenes/ui/oro-estrella.webp" alt="" decoding="async">
                     </div>
                     <div class="hero-star-gif-wrap star-gif-2">
-                        <img class="hero-star-gif" src="imagenes/estrellas%20redondas.gif" alt="" decoding="async">
+                        <img class="hero-star-gif" src="imagenes/ui/oro-estrella.webp" alt="" decoding="async">
                     </div>
                     <div class="hero-star-gif-wrap star-gif-3">
-                        <img class="hero-star-gif" src="imagenes/estrellas%20redondas.gif" alt="" decoding="async">
+                        <img class="hero-star-gif" src="imagenes/ui/oro-estrella.webp" alt="" decoding="async">
                     </div>
                     <div class="hero-star-gif-wrap star-gif-4">
-                        <img class="hero-star-gif" src="imagenes/estrellas%20redondas.gif" alt="" decoding="async">
+                        <img class="hero-star-gif" src="imagenes/ui/oro-estrella.webp" alt="" decoding="async">
                     </div>
                 </div>
 
@@ -2670,65 +3187,54 @@
             <div class="home-hub">
                 <div class="container">
                     <div class="hub-head">
-                        <span class="section-kicker"><svg class="star-ui" width="14" height="14"><use href="#star-metallic-3d"/></svg> Menú del estudio</span>
+                        <span class="section-kicker">Índice</span>
                         <h2 class="hub-title">¿Qué quieres ver hoy?</h2>
                     </div>
-                    <div class="home-hub-grid">
-                        <button type="button" class="hub-card" data-go-page="catalogo">
-                            <span class="hub-media photo"><img src="imagenes/ui/foto-orejas-manos.webp" alt="" loading="lazy" decoding="async"></span>
-                            <span class="hub-copy">
-                                <span class="hub-card-kicker">26 fichas</span>
-                                <h3>Catálogo</h3>
-                                <p>Precios, dolor y cicatrización por zona</p>
-                            </span>
-                            <span class="hub-arrow" aria-hidden="true">→</span>
+                    <nav class="home-index" aria-label="Secciones del estudio">
+                        <button type="button" class="hi-row" data-go-page="catalogo" data-preview="imagenes/img/oreja-hidden-helix.jpg">
+                            <span class="hi-num">01</span>
+                            <span class="hi-title">Catálogo</span>
+                            <span class="hi-desc">Mapa de oreja, precios y dolor</span>
+                            <span class="hi-thumb" aria-hidden="true"><img src="imagenes/img/oreja-hidden-helix.jpg" alt="" loading="lazy" decoding="async"></span>
+                            <span class="hi-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
                         </button>
-                        <button type="button" class="hub-card" data-go-page="servicios">
-                            <span class="hub-media obj"><img src="imagenes/ui/oro-oreja.webp" alt="" loading="lazy" decoding="async"></span>
-                            <span class="hub-copy">
-                                <span class="hub-card-kicker">Estudio</span>
-                                <h3>Servicios</h3>
-                                <p>Diseño de oreja, perforaciones y bebés</p>
-                            </span>
-                            <span class="hub-arrow" aria-hidden="true">→</span>
+                        <button type="button" class="hi-row" data-go-page="servicios" data-preview="imagenes/ui/foto-orejas-manos.webp">
+                            <span class="hi-num">02</span>
+                            <span class="hi-title">Servicios</span>
+                            <span class="hi-desc">Diseño de oreja, perforaciones y bebés</span>
+                            <span class="hi-thumb" aria-hidden="true"><img src="imagenes/ui/foto-orejas-manos.webp" alt="" loading="lazy" decoding="async"></span>
+                            <span class="hi-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
                         </button>
-                        <button type="button" class="hub-card" data-go-page="promos">
-                            <span class="hub-media obj"><img src="imagenes/ui/oro-destellos.webp" alt="" loading="lazy" decoding="async"></span>
-                            <span class="hub-copy">
-                                <span class="hub-card-kicker">Promos 2026</span>
-                                <h3>Promos Titanio</h3>
-                                <p>Lunes −20%, martes 2×1, miércoles 3×2</p>
-                            </span>
-                            <span class="hub-arrow" aria-hidden="true">→</span>
+                        <button type="button" class="hi-row" data-go-page="promos" data-preview="imagenes/ui/oro-destellos.webp">
+                            <span class="hi-num">03</span>
+                            <span class="hi-title">Promos Titanio</span>
+                            <span class="hi-desc">Lunes, martes y miércoles</span>
+                            <span class="hi-thumb" aria-hidden="true"><img src="imagenes/ui/oro-destellos.webp" alt="" loading="lazy" decoding="async"></span>
+                            <span class="hi-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
                         </button>
-                        <button type="button" class="hub-card" data-go-page="cuidados">
-                            <span class="hub-media obj"><img src="imagenes/ui/joya-hoja-poste.webp" alt="" loading="lazy" decoding="async"></span>
-                            <span class="hub-copy">
-                                <span class="hub-card-kicker">Información</span>
-                                <h3>Guía y Cuidados</h3>
-                                <p>Dudas frecuentes y tarjeta de piercing</p>
-                            </span>
-                            <span class="hub-arrow" aria-hidden="true">→</span>
+                        <button type="button" class="hi-row" data-go-page="cuidados" data-preview="imagenes/img/oreja-tragus.jpg">
+                            <span class="hi-num">04</span>
+                            <span class="hi-title">Guía y Cuidados</span>
+                            <span class="hi-desc">Dudas frecuentes y tarjeta de piercing</span>
+                            <span class="hi-thumb" aria-hidden="true"><img src="imagenes/img/oreja-tragus.jpg" alt="" loading="lazy" decoding="async"></span>
+                            <span class="hi-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
                         </button>
-                        <button type="button" class="hub-card" data-go-page="conocenos">
-                            <span class="hub-media obj"><img src="imagenes/ui/oro-pin.webp" alt="" loading="lazy" decoding="async"></span>
-                            <span class="hub-copy">
-                                <span class="hub-card-kicker">Visítanos</span>
-                                <h3>Conócenos</h3>
-                                <p>Filosofía, equipo y 3 sucursales</p>
-                            </span>
-                            <span class="hub-arrow" aria-hidden="true">→</span>
+                        <button type="button" class="hi-row" data-go-page="conocenos" data-preview="imagenes/ui/foto-nariz-septum.webp">
+                            <span class="hi-num">05</span>
+                            <span class="hi-title">Conócenos</span>
+                            <span class="hi-desc">Equipo y 3 sucursales</span>
+                            <span class="hi-thumb" aria-hidden="true"><img src="imagenes/ui/foto-nariz-septum.webp" alt="" loading="lazy" decoding="async"></span>
+                            <span class="hi-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
                         </button>
-                        <button type="button" class="hub-card" data-go-page="agenda">
-                            <span class="hub-media obj"><img src="imagenes/ui/oro-mano.webp" alt="" loading="lazy" decoding="async"></span>
-                            <span class="hub-copy">
-                                <span class="hub-card-kicker">WhatsApp</span>
-                                <h3>Agenda tu cita</h3>
-                                <p>Solicitud precargada en un minuto</p>
-                            </span>
-                            <span class="hub-arrow" aria-hidden="true">→</span>
+                        <button type="button" class="hi-row" data-go-page="agenda" data-preview="imagenes/ui/oro-mano.webp">
+                            <span class="hi-num">06</span>
+                            <span class="hi-title">Agenda tu cita</span>
+                            <span class="hi-desc">Solicitud por WhatsApp en un minuto</span>
+                            <span class="hi-thumb" aria-hidden="true"><img src="imagenes/ui/oro-mano.webp" alt="" loading="lazy" decoding="async"></span>
+                            <span class="hi-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
                         </button>
-                    </div>
+                    </nav>
+                    <div class="hi-preview" id="hi-preview" aria-hidden="true"><img src="" alt=""></div>
 
                     <div class="zone-strip-head">
                         <h2 class="hub-title">Explora por zona</h2>
@@ -2905,42 +3411,49 @@
                             </div>
                         </div>
 
-                        <div class="inspo-block">
-                            <div class="inspo-head">
-                                <div>
-                                    <span class="section-kicker"><svg class="star-ui" width="14" height="14"><use href="#star-metallic-3d"/></svg> Inspiración</span>
-                                    <h4>Ideas para tu diseño</h4>
+                        <div class="inspo-block" id="inspo">
+                            <div class="inspo-stage" id="inspo-stage" aria-roledescription="carrusel" aria-label="Ideas para tu diseño">
+                                    <figure class="inspo-slide is-active is-cutout" data-title="Curated ear" data-zone="Combinación de zonas" data-desc="Alta, media y baja pensadas como una sola composición.">
+                                        <img src="imagenes/ui/foto-orejas-manos.webp" alt="Curated ear" loading="lazy" decoding="async">
+                                    </figure>
+                                    <figure class="inspo-slide" data-title="Hidden helix" data-zone="Zona alta" data-desc="Una pieza escondida en el pliegue del helix: discreta de frente, sorpresa de perfil.">
+                                        <img src="imagenes/img/oreja-hidden-helix.jpg" alt="Hidden helix" loading="lazy" decoding="async">
+                                    </figure>
+                                    <figure class="inspo-slide" data-title="Australiano" data-zone="Zona alta" data-desc="Puntos de luz que siguen la curva natural de la oreja.">
+                                        <img src="imagenes/img/oreja-australiano.jpg" alt="Australiano" loading="lazy" decoding="async">
+                                    </figure>
+                                    <figure class="inspo-slide" data-title="Happy face" data-zone="Zona alta" data-desc="Puntos y barra curva que dibujan una sonrisa.">
+                                        <img src="imagenes/img/oreja-happy-face.jpg" alt="Happy face" loading="lazy" decoding="async">
+                                    </figure>
+                                    <figure class="inspo-slide" data-title="Hidden rook" data-zone="Zona media" data-desc="Un brillo sutil protegido por el pliegue interno.">
+                                        <img src="imagenes/img/oreja-hidden-rook.jpg" alt="Hidden rook" loading="lazy" decoding="async">
+                                    </figure>
+                                    <figure class="inspo-slide" data-title="Lóbulos en escalera" data-zone="Zona baja" data-desc="Varias alturas en el lóbulo: el clásico que nunca falla.">
+                                        <img src="imagenes/img/oreja-lobulo-alto.jpg" alt="Lóbulos en escalera" loading="lazy" decoding="async">
+                                    </figure>
+                                <div class="inspo-progress" aria-hidden="true"><i></i></div>
+                            </div>
+                            <div class="inspo-side">
+                                <span class="section-kicker"><svg class="star-ui" width="14" height="14"><use href="#star-metallic-3d"/></svg> Inspiración</span>
+                                <h4 class="inspo-heading">Ideas para tu diseño</h4>
+                                <div class="inspo-caption" aria-live="polite">
+                                    <span class="inspo-count"><b id="inspo-idx">01</b> / 06</span>
+                                    <strong id="inspo-title">Curated ear</strong>
+                                    <span class="inspo-zone" id="inspo-zone">Combinación de zonas</span>
+                                    <p id="inspo-desc">Alta, media y baja pensadas como una sola composición.</p>
+                                </div>
+                                <div class="inspo-thumbs">
+                                    <button type="button" class="inspo-thumb is-active is-cutout" data-inspo-go="0" aria-label="Curated ear"><img src="imagenes/ui/foto-orejas-manos.webp" alt="" loading="lazy"></button>
+                                    <button type="button" class="inspo-thumb" data-inspo-go="1" aria-label="Hidden helix"><img src="imagenes/img/oreja-hidden-helix.jpg" alt="" loading="lazy"></button>
+                                    <button type="button" class="inspo-thumb" data-inspo-go="2" aria-label="Australiano"><img src="imagenes/img/oreja-australiano.jpg" alt="" loading="lazy"></button>
+                                    <button type="button" class="inspo-thumb" data-inspo-go="3" aria-label="Happy face"><img src="imagenes/img/oreja-happy-face.jpg" alt="" loading="lazy"></button>
+                                    <button type="button" class="inspo-thumb" data-inspo-go="4" aria-label="Hidden rook"><img src="imagenes/img/oreja-hidden-rook.jpg" alt="" loading="lazy"></button>
+                                    <button type="button" class="inspo-thumb" data-inspo-go="5" aria-label="Lóbulos en escalera"><img src="imagenes/img/oreja-lobulo-alto.jpg" alt="" loading="lazy"></button>
                                 </div>
                                 <div class="inspo-nav">
-                                    <button type="button" class="slide-arrow-dot" data-inspo="-1" aria-label="Anterior"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-                                    <button type="button" class="slide-arrow-dot" data-inspo="1" aria-label="Siguiente"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+                                    <button type="button" class="round-nav" data-inspo-step="-1" aria-label="Anterior"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+                                    <button type="button" class="round-nav" data-inspo-step="1" aria-label="Siguiente"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
                                 </div>
-                            </div>
-                            <div class="inspo-track" id="inspo-track">
-                                <figure class="inspo-item">
-                                    <div class="inspo-ph"><img src="imagenes/ui/foto-orejas-manos.webp" alt="Curated ear" loading="lazy" decoding="async"></div>
-                                    <figcaption><strong>Curated ear</strong><span>Combinación de zonas</span></figcaption>
-                                </figure>
-                                <figure class="inspo-item">
-                                    <div class="inspo-ph"><img src="imagenes/img/oreja-hidden-helix.jpg" alt="Hidden helix" loading="lazy" decoding="async"></div>
-                                    <figcaption><strong>Hidden helix</strong><span>Zona alta</span></figcaption>
-                                </figure>
-                                <figure class="inspo-item">
-                                    <div class="inspo-ph"><img src="imagenes/img/oreja-australiano.jpg" alt="Australiano" loading="lazy" decoding="async"></div>
-                                    <figcaption><strong>Australiano</strong><span>Zona alta</span></figcaption>
-                                </figure>
-                                <figure class="inspo-item">
-                                    <div class="inspo-ph"><img src="imagenes/img/oreja-happy-face.jpg" alt="Happy face" loading="lazy" decoding="async"></div>
-                                    <figcaption><strong>Happy face</strong><span>Zona alta</span></figcaption>
-                                </figure>
-                                <figure class="inspo-item">
-                                    <div class="inspo-ph"><img src="imagenes/img/oreja-hidden-rook.jpg" alt="Hidden rook" loading="lazy" decoding="async"></div>
-                                    <figcaption><strong>Hidden rook</strong><span>Zona media</span></figcaption>
-                                </figure>
-                                <figure class="inspo-item">
-                                    <div class="inspo-ph"><img src="imagenes/img/oreja-lobulo-alto.jpg" alt="Lóbulos en escalera" loading="lazy" decoding="async"></div>
-                                    <figcaption><strong>Lóbulos en escalera</strong><span>Zona baja</span></figcaption>
-                                </figure>
                             </div>
                         </div>
                     </div>
@@ -3116,21 +3629,51 @@
                     <div class="section-head">
                         <span class="section-kicker"><svg class="star-ui" width="14" height="14"><use href="#star-metallic-3d"/></svg> Fichas Individuales</span>
                         <h2 class="section-title">Catálogo de Perforaciones</h2>
-                        <p class="section-desc">Elige la parte del cuerpo. Cada ficha muestra la pieza apta para iniciar, nivel de dolor, cicatrización y los 3 precios con joya básica + servicio. Toca la foto para verla en grande.</p>
+                        <p class="section-desc">Elige la zona del cuerpo y el material de tu joya. Toca cualquier perforación para abrir su ficha completa.</p>
                     </div>
                     <img class="catalog-intro-obj" src="imagenes/ui/oro-oreja.webp" alt="" aria-hidden="true">
                 </div>
 
                 <div class="body-filter-bar" id="zone-tabs" role="tablist" aria-label="Filtrar catálogo por zona corporal">
+                    <button type="button" class="zone-tab" data-zone="todas" role="tab" aria-selected="false"><span class="zt-star"><svg class="star-ui" width="16" height="16"><use href="#star-metallic-3d"/></svg></span>Todas <span>26</span></button>
                     <button type="button" class="zone-tab active" data-zone="oreja" role="tab" aria-selected="true"><img class="zt-thumb" src="imagenes/img/oreja-flat.jpg" alt="">Oreja <span>14</span></button>
                     <button type="button" class="zone-tab" data-zone="nariz" role="tab" aria-selected="false"><img class="zt-thumb" src="imagenes/img/nariz-septum-aro.jpg" alt="">Nariz <span>4</span></button>
                     <button type="button" class="zone-tab" data-zone="labio" role="tab" aria-selected="false"><img class="zt-thumb" src="imagenes/img/boca-medusa.jpg" alt="">Labio <span>5</span></button>
                     <button type="button" class="zone-tab" data-zone="ceja" role="tab" aria-selected="false"><img class="zt-thumb" src="imagenes/img/cuerpo-ceja.jpg" alt="">Ceja <span>1</span></button>
                     <button type="button" class="zone-tab" data-zone="ombligo" role="tab" aria-selected="false"><img class="zt-thumb" src="imagenes/img/cuerpo-ombligo.jpg" alt="">Ombligo <span>1</span></button>
                     <button type="button" class="zone-tab" data-zone="pezon" role="tab" aria-selected="false"><img class="zt-thumb" src="imagenes/img/cuerpo-pezon.jpg" alt="">Pezón <span>1</span></button>
-                    <button type="button" class="zone-tab" data-zone="todas" role="tab" aria-selected="false"><span class="zt-star"><svg class="star-ui" width="16" height="16"><use href="#star-metallic-3d"/></svg></span>Todas <span>26</span></button>
                 </div>
 
+                <div class="ear-map" id="ear-map">
+                    <div class="ear-stage-wrap">
+                        <div class="ear-stage" id="ear-stage">
+                            <img src="imagenes/ui/foto-oreja-recorte.webp" alt="Oreja de referencia con los puntos de perforación" width="498" height="743">
+                            <svg class="ear-lines" id="ear-lines" viewBox="0 0 100 149" preserveAspectRatio="none" aria-hidden="true"><line x1="33" y1="18" x2="78" y2="31"/></svg>
+                        </div>
+                        <p class="ear-hint"><span></span>Toca un punto dorado</p>
+                    </div>
+                    <div class="ear-panel">
+                        <span class="section-kicker"><svg class="star-ui" width="14" height="14"><use href="#star-metallic-3d"/></svg> Mapa interactivo</span>
+                        <h3 class="ear-title">Encuentra tu lugar en la oreja</h3>
+                        <div class="ear-zone-toggle" role="group" aria-label="Filtrar por zona de la oreja">
+                            <button type="button" data-ear-zone="todas" aria-pressed="true">Todas</button>
+                            <button type="button" data-ear-zone="alta" aria-pressed="false">Alta</button>
+                            <button type="button" data-ear-zone="media" aria-pressed="false">Media</button>
+                            <button type="button" data-ear-zone="baja" aria-pressed="false">Baja</button>
+                        </div>
+                        <div class="ear-card" id="ear-card" aria-live="polite"><div class="ec-inner" id="ec-inner"></div></div>
+                    </div>
+                </div>
+
+                <div class="cat-toolbar">
+                    <div class="results-line" id="results-line" aria-live="polite"></div>
+                    <div class="mat-seg" id="mat-seg" role="group" aria-label="Precio según material de la joya">
+                        <span class="mat-ind" aria-hidden="true"></span>
+                        <button type="button" data-mat="acero" aria-pressed="false">Acero</button>
+                        <button type="button" data-mat="color" aria-pressed="false">Acero color</button>
+                        <button type="button" data-mat="titanio" aria-pressed="true">Titanio</button>
+                    </div>
+                </div>
                 <div class="catalog-grid" id="catalog-grid" aria-live="polite"></div>
 
                 <div class="catalog-footnote">
@@ -3197,19 +3740,10 @@
                     <article class="promo-feature">
                         <img src="imagenes/ui/oro-oreja.webp" alt="" loading="lazy">
                         <div>
-                            <span class="promo-day">By Vanya García</span>
+                            <span class="promo-day">Promo · By Vanya G.</span>
                             <h3>Diseño de Oreja</h3>
                             <p class="promo-desc">Menos costo × más servicios. ¡Toca ponerte brillo!</p>
                             <button type="button" class="arrow-link" data-open-service="diseno">Ver qué incluye →</button>
-                        </div>
-                    </article>
-                    <article class="promo-feature sage">
-                        <img src="imagenes/ui/oro-bebe.webp" alt="" loading="lazy">
-                        <div>
-                            <span class="promo-day">A un paso de brillar</span>
-                            <h3>Aretes para Bebés</h3>
-                            <p class="promo-desc">Primeros aretes con cánula estéril y lidocaína, solo bajo cita.</p>
-                            <button type="button" class="arrow-link" data-open-service="bebes">Conocer el proceso →</button>
                         </div>
                     </article>
                 </div>
@@ -3552,14 +4086,6 @@
             </svg>
         </button>
 
-        <a href="https://www.instagram.com/ponteabrillar_perforaciones" target="_blank" rel="noopener noreferrer"
-           class="float-btn float-gold" aria-label="Instagram Ponte a Brillar" title="Síguenos en Instagram">
-            <img src="imagenes/ui/red-instagram.webp" alt="">
-        </a>
-        <a href="https://wa.me/525653317595" target="_blank" rel="noopener noreferrer"
-           class="float-btn float-gold" aria-label="WhatsApp Ponte a Brillar" title="Escríbenos por WhatsApp">
-            <img src="imagenes/ui/red-whatsapp.webp" alt="">
-        </a>
     </div>
 
     <dialog class="photo-viewer" id="photo-viewer" aria-label="Foto ampliada">
@@ -3568,6 +4094,43 @@
             <figcaption><strong id="pv-title"></strong><span id="pv-sub"></span></figcaption>
         </figure>
         <button type="button" class="pv-close" data-pv-close aria-label="Cerrar foto">×</button>
+    </dialog>
+
+    <dialog class="qv" id="qv" aria-labelledby="qv-name">
+        <div class="qv-inner">
+            <div class="qv-media" id="qv-media">
+                <img id="qv-img" src="" alt="">
+                <button type="button" class="round-nav qv-step prev" data-qv-step="-1" aria-label="Perforación anterior"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <button type="button" class="round-nav qv-step next" data-qv-step="1" aria-label="Perforación siguiente"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+            </div>
+            <div class="qv-body">
+                <div class="qv-top">
+                    <span class="qv-crumb" id="qv-crumb"></span>
+                    <button type="button" class="qv-close" data-qv-close aria-label="Cerrar ficha">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+                <div class="qv-headline">
+                    <h3 id="qv-name"></h3>
+                    <p class="qv-zone" id="qv-zone"></p>
+                </div>
+                <div class="qv-price-row">
+                    <span class="qv-price" id="qv-price"></span>
+                    <span class="qv-price-note">Joya básica + servicio<br>por orificio</span>
+                </div>
+                <div class="qv-mats" id="qv-mats" role="group" aria-label="Material de la joya"></div>
+                <dl class="qv-specs">
+                    <div><dt>Pieza inicial</dt><dd><span id="qv-pieza"></span><span class="qv-flag" id="qv-flag">No aros al inicio</span></dd></div>
+                    <div><dt>Dolor</dt><dd><span class="qv-meter" id="qv-meter"></span><span id="qv-pain"></span></dd></div>
+                    <div><dt>Cicatrización</dt><dd id="qv-heal"></dd></div>
+                </dl>
+                <p class="qv-note" id="qv-note"></p>
+                <div class="qv-actions">
+                    <button type="button" class="qv-book shimmer-btn" id="qv-book" data-qv-book data-book-piercing-id="" data-book-piercing-zone="">Agendar esta perforación <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                    <a class="qv-ask" id="qv-ask" href="#" target="_blank" rel="noopener noreferrer">Preguntar por WhatsApp</a>
+                </div>
+            </div>
+        </div>
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -4428,6 +4991,7 @@
         };
 
         let activeCatalogZone = "oreja";
+        let catalogMaterial = "titanio";
         const cardMaterialSelection = {};
         const catalogGrid = document.getElementById("catalog-grid");
 
@@ -4441,68 +5005,128 @@
         }
 
         function buildPiercingCard(p, idx = 0) {
-            const selMat = cardMaterialSelection[p.id] || "titanio";
+            const mat = cardMaterialSelection[p.id] || catalogMaterial;
+            const price = p.precios[mat];
             return `
-                <article class="piercing-card" data-card-id="${p.id}" style="--i:${idx}">
-                    <button type="button" class="pc-photo media-frame" data-zoom="${p.id}" aria-label="Ver foto de ${p.nombre} en grande">
-                        <img src="${p.img}" alt="${p.nombre}" loading="lazy" decoding="async" onerror="this.classList.add('is-missing')">
-                        <div class="media-fallback">
-                            <svg class="star-ui" width="26" height="26"><use href="#star-metallic-3d"/></svg>
-                        </div>
+                <article class="piercing-card pc" data-card-id="${p.id}" style="--i:${idx}">
+                    <button type="button" class="pc-media" data-quick="${p.id}" aria-label="Abrir ficha de ${p.nombre}">
+                        <img src="${p.img}" alt="${p.nombre}" loading="lazy" decoding="async">
+                        <span class="pc-quick">Ver ficha</span>
                     </button>
-
-                    <div class="pc-body">
-                        <div class="card-title-group">
-                            <h4>${p.nombre}</h4>
-                            <span class="card-zone-label">${p.zona}</span>
-                        </div>
-
-                        <div class="card-specs-strip">
-                            <div class="spec-mini">
-                                <span class="spec-k">Pieza inicial</span>
-                                <span class="spec-v">${p.pieza}</span>
-                                ${p.noAros ? '<span class="no-hoop-pill">No aros al inicio</span>' : ''}
-                            </div>
-                            <div class="spec-mini">
-                                <span class="spec-k">Dolor</span>
-                                <span class="spec-v">${p.dolorNum}/10</span>
-                                ${painPips(p.dolorNum)}
-                            </div>
-                            <div class="spec-mini">
-                                <span class="spec-k">Cicatrización</span>
-                                <span class="spec-v">${p.tiempo}</span>
-                            </div>
-                        </div>
-
-                        <div class="card-prices-grid" role="group" aria-label="Precios por material para ${p.nombre}">
-                            <button type="button" class="price-opt ${selMat === "acero" ? "selected" : ""}" data-pick-mat="acero" data-card-ref="${p.id}">
-                                <span class="price-opt-mat">Acero</span>
-                                <span class="price-opt-val">$${p.precios.acero.toLocaleString("es-MX")}</span>
-                            </button>
-                            <button type="button" class="price-opt ${selMat === "color" ? "selected" : ""}" data-pick-mat="color" data-card-ref="${p.id}">
-                                <span class="price-opt-mat">Color</span>
-                                <span class="price-opt-val">$${p.precios.color.toLocaleString("es-MX")}</span>
-                            </button>
-                            <button type="button" class="price-opt ${selMat === "titanio" ? "selected" : ""}" data-pick-mat="titanio" data-card-ref="${p.id}">
-                                <span class="price-opt-mat">Titanio</span>
-                                <span class="price-opt-val">$${p.precios.titanio.toLocaleString("es-MX")}</span>
-                            </button>
-                        </div>
-
-                        ${p.nota ? `<p class="card-note-mini">${p.nota}</p>` : ''}
-
-                        <div class="card-bottom">
-                            <span class="card-unit-label">Joya básica + servicio · por orificio</span>
-                            <button type="button" class="btn-card-book"
-                                data-book-piercing-id="${p.id}"
-                                data-book-piercing-zone="${p.grupo}">
-                                Agendar →
-                            </button>
-                        </div>
-                    </div>
+                    <button type="button" class="pc-info" data-quick="${p.id}" tabindex="-1" aria-hidden="true">
+                        <span class="pc-row">
+                            <span class="pc-name">${p.nombre}</span>
+                            <span class="pc-price" data-price-id="${p.id}" data-v="${price}">$${price.toLocaleString("es-MX")}</span>
+                        </span>
+                        <span class="pc-zone">${p.zona}</span>
+                        <span class="pc-meta">${painPips(p.dolorNum)}<span>Dolor ${p.dolorNum}/10</span><i></i><span>${p.tiempo}</span></span>
+                        ${p.noAros ? '<span class="pc-flag">No aros al inicio</span>' : ''}
+                    </button>
                 </article>
             `;
         }
+
+        /* =========================================================
+           MAPA INTERACTIVO DE LA OREJA
+           ========================================================= */
+        const EAR_SPOTS = [
+            { id: "helix-vertical", x: 53, y: 7,  zona: "alta" },
+            { id: "helix",          x: 21, y: 25, zona: "alta" },
+            { id: "flat",           x: 42, y: 19, zona: "alta" },
+            { id: "industrial",     x: 78, y: 21, zona: "alta" },
+            { id: "mid-helix",      x: 12, y: 46, zona: "media" },
+            { id: "anti-helix",     x: 33, y: 41, zona: "media" },
+            { id: "rook",           x: 58, y: 30, zona: "media" },
+            { id: "daith",          x: 70, y: 39, zona: "media" },
+            { id: "conch",          x: 48, y: 52, zona: "media" },
+            { id: "snug",           x: 30, y: 60, zona: "media" },
+            { id: "tragus",         x: 79, y: 49, zona: "media" },
+            { id: "anti-tragus",    x: 63, y: 68, zona: "media" },
+            { id: "lobulo-alto",    x: 47, y: 78, zona: "baja" },
+            { id: "lobulo",         x: 58, y: 88, zona: "baja" }
+        ];
+        const EAR_ZONE_NAMES = { alta: "Zona alta", media: "Zona media", baja: "Zona baja" };
+        let activeEarZone = "todas";
+        const earMap = document.getElementById("ear-map");
+        const earStage = document.getElementById("ear-stage");
+        const earCard = document.getElementById("ear-card");
+        const ecInner = document.getElementById("ec-inner");
+        const resultsLine = document.getElementById("results-line");
+        const findPiercing = (id) => CATALOG_DATA.find(item => item.id === id);
+        const mxn = (n) => "$" + n.toLocaleString("es-MX");
+
+        EAR_SPOTS.forEach((spot, i) => {
+            const p = findPiercing(spot.id);
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "spot";
+            b.dataset.spot = spot.id;
+            b.dataset.zona = spot.zona;
+            b.style.left = spot.x + "%";
+            b.style.top = spot.y + "%";
+            b.style.setProperty("--i", i);
+            b.setAttribute("aria-label", p.nombre);
+            b.innerHTML = `<span class="tip">${p.nombre}</span>`;
+            earStage.appendChild(b);
+        });
+
+        function showEarSpot(id, animate = true) {
+            const p = findPiercing(id);
+            const spot = EAR_SPOTS.find(s => s.id === id);
+            earStage.querySelectorAll(".spot").forEach(s => s.classList.toggle("active", s.dataset.spot === id));
+            document.getElementById("ear-lines").classList.toggle("show", id === "industrial");
+            const render = () => {
+                ecInner.innerHTML = `
+                    <div class="ec-head">
+                        <img src="${p.img}" alt="" loading="lazy">
+                        <div>
+                            <span class="ec-zone">${EAR_ZONE_NAMES[spot.zona]}</span>
+                            <h4>${p.nombre}</h4>
+                            <p>${p.zona}</p>
+                        </div>
+                    </div>
+                    <div class="ec-specs">
+                        <div><span class="spec-k">Dolor</span><span class="spec-v">${p.dolorNum}/10</span>${painPips(p.dolorNum)}</div>
+                        <div><span class="spec-k">Cicatriza</span><span class="spec-v">${p.tiempo}</span></div>
+                        <div><span class="spec-k">Pieza inicial</span><span class="spec-v">${p.pieza}</span>${p.noAros ? '<span class="no-hoop-pill">No aros al inicio</span>' : ''}</div>
+                    </div>
+                    <div class="ec-foot">
+                        <div class="ec-from">Desde<strong>${mxn(Math.min(p.precios.acero, p.precios.color, p.precios.titanio))}</strong></div>
+                        <div class="ec-actions">
+                            <button type="button" class="ec-btn ghost" data-ear-open="${p.id}">Ver ficha</button>
+                            <button type="button" class="ec-btn" data-book-piercing-id="${p.id}" data-book-piercing-zone="oreja">Agendar →</button>
+                        </div>
+                    </div>`;
+            };
+            if (!animate || prefersReducedMotion) { render(); return; }
+            earCard.classList.add("swap");
+            setTimeout(() => { render(); earCard.classList.remove("swap"); }, 200);
+        }
+
+        earStage.addEventListener("click", (e) => {
+            const b = e.target.closest(".spot");
+            if (b) showEarSpot(b.dataset.spot);
+        });
+
+        document.querySelectorAll("[data-ear-zone]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                activeEarZone = btn.dataset.earZone;
+                document.querySelectorAll("[data-ear-zone]").forEach(x => x.setAttribute("aria-pressed", x === btn));
+                earStage.querySelectorAll(".spot").forEach(s => s.classList.toggle("dim", activeEarZone !== "todas" && s.dataset.zona !== activeEarZone));
+                const current = earStage.querySelector(".spot.active");
+                if (activeEarZone !== "todas" && (!current || current.dataset.zona !== activeEarZone)) {
+                    showEarSpot(EAR_SPOTS.find(s => s.zona === activeEarZone).id);
+                }
+                renderCatalog();
+            });
+        });
+
+        earCard.addEventListener("click", (e) => {
+            const o = e.target.closest("[data-ear-open]");
+            if (o) openQuickView(o.dataset.earOpen);
+        });
+
+        showEarSpot("helix", false);
 
         function renderCatalog() {
             if (activeCatalogZone === "todas") {
@@ -4514,9 +5138,18 @@
                     `;
                 }).join("");
             } else {
-                const items = CATALOG_DATA.filter(item => item.grupo === activeCatalogZone);
+                let items = CATALOG_DATA.filter(item => item.grupo === activeCatalogZone);
+                if (activeCatalogZone === "oreja" && activeEarZone !== "todas") {
+                    items = items.filter(item => (EAR_SPOTS.find(s => s.id === item.id) || {}).zona === activeEarZone);
+                }
                 catalogGrid.innerHTML = items.map((item, i) => buildPiercingCard(item, i)).join("");
             }
+            earMap.classList.toggle("is-hidden", activeCatalogZone !== "oreja");
+            const count = activeCatalogZone === "todas" ? CATALOG_DATA.length : catalogGrid.querySelectorAll(".piercing-card").length;
+            const label = activeCatalogZone === "todas" ? "Todas las zonas"
+                : activeCatalogZone === "oreja" && activeEarZone !== "todas" ? `Oreja · ${EAR_ZONE_NAMES[activeEarZone]}`
+                : ZONE_TITLES[activeCatalogZone];
+            resultsLine.innerHTML = `<strong>${label}</strong><span>${count} ${count === 1 ? "perforación" : "perforaciones"}</span>`;
         }
 
         function setCatalogZone(zone, { openPage = false } = {}) {
@@ -4813,23 +5446,67 @@
            GALERÍA DE INSPIRACIÓN (FLECHAS + ARRASTRE)
            ========================================================= */
         (function initInspo() {
-            const track = document.getElementById("inspo-track");
-            if (!track) return;
-            document.querySelectorAll("[data-inspo]").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    const item = track.querySelector(".inspo-item");
-                    const step = item ? item.offsetWidth + 14 : 240;
-                    track.scrollBy({ left: Number(btn.dataset.inspo) * step, behavior: prefersReducedMotion ? "auto" : "smooth" });
-                });
+            const stage = document.getElementById("inspo-stage");
+            if (!stage) return;
+            const slidesEl = Array.from(stage.querySelectorAll(".inspo-slide"));
+            const thumbsEl = Array.from(document.querySelectorAll(".inspo-thumb"));
+            const bar = stage.querySelector(".inspo-progress i");
+            const tIdx = document.getElementById("inspo-idx");
+            const tTitle = document.getElementById("inspo-title");
+            const tZone = document.getElementById("inspo-zone");
+            const tDesc = document.getElementById("inspo-desc");
+            const caption = document.querySelector(".inspo-caption");
+            const DURATION = 5200;
+            let idx = 0, timer = null, paused = false;
+            const visible = () => activePage === "servicios" && document.getElementById("panel-diseno").classList.contains("active");
+
+            function go(n) {
+                const next = (n + slidesEl.length) % slidesEl.length;
+                if (next === idx && slidesEl[idx].classList.contains("is-active")) { restart(); return; }
+                slidesEl[idx].classList.remove("is-active");
+                slidesEl[idx].classList.add("was-active");
+                const old = slidesEl[idx];
+                setTimeout(() => old.classList.remove("was-active"), 1300);
+                idx = next;
+                const sl = slidesEl[idx];
+                sl.classList.add("is-active");
+                thumbsEl.forEach((t, i) => t.classList.toggle("is-active", i === idx));
+                caption.classList.add("swap");
+                setTimeout(() => {
+                    tIdx.textContent = String(idx + 1).padStart(2, "0");
+                    tTitle.textContent = sl.dataset.title;
+                    tZone.textContent = sl.dataset.zone;
+                    tDesc.textContent = sl.dataset.desc;
+                    caption.classList.remove("swap");
+                }, 260);
+                restart();
+            }
+            function restart() {
+                clearTimeout(timer);
+                bar.style.animation = "none";
+                void bar.offsetWidth;
+                if (prefersReducedMotion) return;
+                bar.style.animation = `inspoBar ${DURATION}ms linear forwards`;
+                bar.style.animationPlayState = paused ? "paused" : "running";
+                timer = setTimeout(tick, DURATION);
+            }
+            function tick() {
+                if (paused) return;
+                if (visible()) go(idx + 1); else restart();
+            }
+            document.querySelectorAll("[data-inspo-step]").forEach(b => b.addEventListener("click", () => go(idx + Number(b.dataset.inspoStep))));
+            thumbsEl.forEach(t => t.addEventListener("click", () => go(Number(t.dataset.inspoGo))));
+            const block = document.getElementById("inspo");
+            block.addEventListener("mouseenter", () => { paused = true; clearTimeout(timer); bar.style.animationPlayState = "paused"; });
+            block.addEventListener("mouseleave", () => { paused = false; restart(); });
+            let sx = null;
+            stage.addEventListener("pointerdown", e => { sx = e.clientX; });
+            stage.addEventListener("pointerup", e => {
+                if (sx === null) return;
+                const d = e.clientX - sx; sx = null;
+                if (Math.abs(d) > 40) go(idx + (d < 0 ? 1 : -1));
             });
-            let down = false, startX = 0, startLeft = 0;
-            track.addEventListener("pointerdown", (e) => {
-                if (e.pointerType !== "mouse") return;
-                down = true; startX = e.clientX; startLeft = track.scrollLeft; track.classList.add("is-dragging");
-            });
-            window.addEventListener("pointermove", (e) => { if (down) track.scrollLeft = startLeft - (e.clientX - startX); });
-            window.addEventListener("pointerup", () => { down = false; track.classList.remove("is-dragging"); });
-            track.addEventListener("dragstart", (e) => e.preventDefault());
+            restart();
         })();
 
         /* =========================================================
@@ -4862,6 +5539,197 @@
             const b = e.target.closest('[data-go-page="cuidados"]');
             if (b) setTimeout(stampCard, 60);
         });
+
+
+        /* =========================================================
+           MATERIAL GLOBAL DEL CATÁLOGO + PRECIOS ANIMADOS
+           ========================================================= */
+        function animatePrice(el, to) {
+            const from = Number(el.dataset.v) || to;
+            el.dataset.v = to;
+            if (prefersReducedMotion || from === to) { el.textContent = mxn(to); return; }
+            const t0 = performance.now(), dur = 520;
+            el.classList.add("is-changing");
+            (function step(now) {
+                const k = Math.min(1, (now - t0) / dur);
+                const e = 1 - Math.pow(1 - k, 3);
+                el.textContent = mxn(Math.round(from + (to - from) * e));
+                if (k < 1) requestAnimationFrame(step); else el.classList.remove("is-changing");
+            })(t0);
+        }
+
+        const matSeg = document.getElementById("mat-seg");
+        const MAT_ORDER = ["acero", "color", "titanio"];
+        function setCatalogMaterial(mat) {
+            catalogMaterial = mat;
+            CATALOG_DATA.forEach(p => { cardMaterialSelection[p.id] = mat; });
+            matSeg.style.setProperty("--k", MAT_ORDER.indexOf(mat));
+            matSeg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mat === mat));
+            document.querySelectorAll(".pc-price").forEach(el => {
+                const p = findPiercing(el.dataset.priceId);
+                if (p) animatePrice(el, p.precios[mat]);
+            });
+        }
+        matSeg.style.setProperty("--k", 2);
+        matSeg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => setCatalogMaterial(b.dataset.mat)));
+
+        /* =========================================================
+           FICHA RÁPIDA DE CADA PERFORACIÓN
+           ========================================================= */
+        const qv = document.getElementById("qv");
+        const qvMedia = document.getElementById("qv-media");
+        const QV_MAT_NAMES = { acero: "Acero", color: "Acero color", titanio: "Titanio" };
+        let qvId = null, qvMat = "titanio", qvList = [];
+
+        function qvRender(first = false) {
+            const p = findPiercing(qvId);
+            const pos = qvList.indexOf(qvId);
+            const img = document.getElementById("qv-img");
+            const paint = () => {
+                img.src = p.img;
+                img.alt = p.nombre;
+                document.getElementById("qv-crumb").textContent =
+                    `${ZONE_TITLES[p.grupo]} · ${String(pos + 1).padStart(2, "0")} / ${String(qvList.length).padStart(2, "0")}`;
+                document.getElementById("qv-name").textContent = p.nombre;
+                document.getElementById("qv-zone").textContent = p.zona;
+                document.getElementById("qv-pieza").textContent = p.pieza;
+                document.getElementById("qv-flag").hidden = !p.noAros;
+                document.getElementById("qv-pain").textContent = `${p.dolorNum}/10`;
+                document.getElementById("qv-heal").textContent = p.tiempo;
+                const note = document.getElementById("qv-note");
+                note.textContent = p.nota || "";
+                note.hidden = !p.nota;
+                const meter = document.getElementById("qv-meter");
+                meter.innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < p.dolorNum ? "on" : ""}" style="--n:${i}"></i>`).join("");
+                meter.classList.remove("go"); void meter.offsetWidth; meter.classList.add("go");
+                const book = document.getElementById("qv-book");
+                book.dataset.bookPiercingId = p.id;
+                book.dataset.bookPiercingZone = p.grupo;
+                document.getElementById("qv-ask").href = `https://wa.me/${STUDIO_CONFIG.whatsappNumber}?text=${encodeURIComponent(`Hola Ponte a Brillar, tengo una duda sobre la perforación ${p.nombre}.`)}`;
+                qvPaintMats(true);
+                qv.querySelector(".qv-body").scrollTop = 0;
+                qv.querySelector(".qv-inner").scrollTop = 0;
+            };
+            if (first || prefersReducedMotion) { paint(); return; }
+            qvMedia.classList.add("swap");
+            qv.querySelector(".qv-body").classList.add("swap");
+            setTimeout(() => {
+                paint();
+                qvMedia.classList.remove("swap");
+                qv.querySelector(".qv-body").classList.remove("swap");
+            }, 220);
+        }
+
+        function qvPaintMats(reset) {
+            const p = findPiercing(qvId);
+            const wrap = document.getElementById("qv-mats");
+            wrap.innerHTML = MAT_ORDER.map(m => `
+                <button type="button" class="qv-mat" data-qv-mat="${m}" aria-pressed="${m === qvMat}">
+                    <span>${QV_MAT_NAMES[m]}</span><b>${mxn(p.precios[m])}</b>
+                </button>`).join("");
+            const priceEl = document.getElementById("qv-price");
+            if (reset) { priceEl.dataset.v = p.precios[qvMat]; priceEl.textContent = mxn(p.precios[qvMat]); }
+            else animatePrice(priceEl, p.precios[qvMat]);
+        }
+
+        function openQuickView(id) {
+            const visibleIds = Array.from(catalogGrid.querySelectorAll(".piercing-card")).map(c => c.dataset.cardId);
+            const p = findPiercing(id);
+            qvList = visibleIds.includes(id) ? visibleIds : CATALOG_DATA.filter(x => x.grupo === p.grupo).map(x => x.id);
+            qvId = id;
+            qvMat = cardMaterialSelection[id] || catalogMaterial;
+            qvRender(true);
+            if (!qv.open) {
+                if (typeof qv.showModal === "function") qv.showModal(); else qv.setAttribute("open", "");
+                document.body.style.overflow = "hidden";
+            }
+        }
+        function qvStep(d) {
+            const pos = qvList.indexOf(qvId);
+            qvId = qvList[(pos + d + qvList.length) % qvList.length];
+            qvMat = cardMaterialSelection[qvId] || catalogMaterial;
+            qvRender();
+        }
+        qv.addEventListener("close", () => { document.body.style.overflow = ""; });
+        qv.addEventListener("click", (e) => {
+            if (e.target === qv || e.target.closest("[data-qv-close]")) { qv.close(); return; }
+            const st = e.target.closest("[data-qv-step]");
+            if (st) { qvStep(Number(st.dataset.qvStep)); return; }
+            const m = e.target.closest("[data-qv-mat]");
+            if (m) {
+                qvMat = m.dataset.qvMat;
+                cardMaterialSelection[qvId] = qvMat;
+                qvPaintMats(false);
+                const cardPrice = document.querySelector(`.pc-price[data-price-id="${qvId}"]`);
+                if (cardPrice) animatePrice(cardPrice, findPiercing(qvId).precios[qvMat]);
+                return;
+            }
+            if (e.target.closest("[data-qv-book]")) setTimeout(() => qv.close(), 0);
+        });
+        qv.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight") qvStep(1);
+            if (e.key === "ArrowLeft") qvStep(-1);
+        });
+        let qvTouchX = null;
+        qvMedia.addEventListener("pointerdown", e => { qvTouchX = e.clientX; });
+        qvMedia.addEventListener("pointerup", e => {
+            if (qvTouchX === null) return;
+            const d = e.clientX - qvTouchX; qvTouchX = null;
+            if (Math.abs(d) > 40) qvStep(d < 0 ? 1 : -1);
+        });
+        catalogGrid.addEventListener("click", (e) => {
+            const q = e.target.closest("[data-quick]");
+            if (q) openQuickView(q.dataset.quick);
+        });
+
+        /* =========================================================
+           ÍNDICE DE INICIO: VISTA PREVIA QUE SIGUE AL CURSOR
+           ========================================================= */
+        (function initIndexPreview() {
+            const pv = document.getElementById("hi-preview");
+            if (!pv || prefersReducedMotion || !window.matchMedia("(hover: hover) and (min-width: 900px)").matches) return;
+            const img = pv.querySelector("img");
+            let x = 0, y = 0, tx = 0, ty = 0, on = false, raf = null, primed = false;
+            function loop() {
+                x += (tx - x) * 0.14;
+                y += (ty - y) * 0.14;
+                pv.style.transform = `translate3d(${x + 36}px, ${y - 140}px, 0) rotate(${(tx - x) * 0.04}deg)`;
+                if (on || Math.abs(tx - x) > 0.5) raf = requestAnimationFrame(loop); else raf = null;
+            }
+            document.addEventListener("mousemove", (e) => {
+                tx = e.clientX; ty = e.clientY;
+                if (!primed) { x = tx; y = ty; primed = true; }
+            }, { passive: true });
+            document.querySelectorAll(".hi-row").forEach(row => {
+                row.addEventListener("mouseenter", () => {
+                    if (img.getAttribute("src") !== row.dataset.preview) img.src = row.dataset.preview;
+                    pv.classList.toggle("is-cutout", !row.dataset.preview.endsWith(".jpg"));
+                    pv.classList.add("show");
+                    on = true;
+                    if (!raf) raf = requestAnimationFrame(loop);
+                });
+                row.addEventListener("mouseleave", () => { pv.classList.remove("show"); on = false; });
+            });
+        })();
+
+        /* =========================================================
+           APARICIÓN SUAVE AL DESPLAZAR
+           ========================================================= */
+        (function initReveal() {
+            if (prefersReducedMotion || !("IntersectionObserver" in window)) return;
+            const sel = ".page-view .section-head, .hub-head, .hi-row, .zone-orb, .promo-card, .promo-feature, .faq-item, .pt-card, .care-card, .location-card, .about-pillar, .about-collage, .agenda-form, .catalog-footnote";
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(en => {
+                    if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+                });
+            }, { threshold: 0.1, rootMargin: "0px 0px -5% 0px" });
+            document.querySelectorAll(sel).forEach(el => {
+                const sibs = Array.from(el.parentElement.children).filter(c => c.matches(sel));
+                el.style.setProperty("--rd", `${Math.min(sibs.indexOf(el), 6) * 70}ms`);
+                el.classList.add("rv");
+                io.observe(el);
+            });
+        })();
 
         /* =========================================================
            PROGRESO DE SCROLL + BOTÓN IR ARRIBA + CARGA INICIAL
