@@ -41,6 +41,7 @@ button{background:none;border:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 .wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 clamp(1.1rem,4vw,2.2rem)}
+[hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 main,.site-header,.site-footer{position:relative;z-index:2}
 main{flex:1}
@@ -226,32 +227,19 @@ main{flex:1}
 .seg button[aria-pressed="true"]{color:var(--ivory)}
 .seg .pill{position:absolute;top:3px;bottom:3px;border-radius:999px;background:var(--cocoa);transition:left .5s var(--ease),width .5s var(--ease)}
 
-.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,5rem);align-items:center;margin-bottom:clamp(2.5rem,6vw,4rem)}
-.map[hidden]{display:none}
-.ear{position:relative;max-width:420px;width:100%;justify-self:center}
+.ear-tools{display:flex;justify-content:center;margin:-.4rem 0 1.6rem}
+.map{display:grid;justify-items:center;margin-bottom:clamp(1rem,3vw,2rem);animation:pageIn .7s var(--ease) both}
+.ear{position:relative;max-width:440px;width:100%}
 .ear>img{width:100%;filter:drop-shadow(0 30px 40px rgba(76,48,18,.18))}
-.spot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;transition:transform .5s var(--ease),opacity .4s}
-.spot::before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF6DC,#E3B75E 45%,#9C6E1F);box-shadow:0 0 0 2px rgba(255,252,246,.95),0 4px 10px rgba(76,48,18,.45);transition:transform .4s var(--ease)}
-.spot::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid rgba(255,250,235,.9);animation:ping 2.6s var(--ease) infinite;animation-delay:calc(var(--i)*.17s)}
-.spot:hover::before,.spot.on::before{transform:scale(1.4)}
-.spot.on::after{border-color:var(--gold-2);animation-duration:1.4s}
-.spot.dim{opacity:.2;transform:scale(.8)}
+.spot{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;transition:transform .5s var(--ease),opacity .4s}
+.spot::before{content:"";position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF6DC,#E3B75E 45%,#9C6E1F);box-shadow:0 0 0 2px rgba(255,252,246,.95),0 4px 10px rgba(76,48,18,.45);transition:transform .4s var(--ease)}
+.spot::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px solid rgba(255,250,235,.9);animation:ping 2.6s var(--ease) infinite;animation-delay:calc(var(--i)*.17s)}
+.spot:hover::before,.spot:focus-visible::before{transform:scale(1.45)}
+.spot.dim{opacity:.18;transform:scale(.75);pointer-events:none}
 @keyframes ping{0%{transform:scale(.7);opacity:1}80%,100%{transform:scale(1.7);opacity:0}}
-.map-side{display:grid;gap:1.2rem}
-.map-side h2{font-size:clamp(1.9rem,3.6vw,2.7rem)}
-.toggle{display:inline-flex;flex-wrap:wrap;gap:2px;padding:4px;background:var(--ivory);border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);justify-self:start}
-.toggle button{padding:.45rem .95rem;border-radius:999px;font-size:.8rem;font-weight:600;color:var(--cocoa-2);transition:background .35s,color .35s}
+.toggle{display:inline-flex;flex-wrap:wrap;gap:2px;padding:4px;background:var(--ivory);border-radius:999px;box-shadow:inset 0 0 0 1px var(--line)}
+.toggle button{padding:.45rem 1.05rem;border-radius:999px;font-size:.82rem;font-weight:600;color:var(--cocoa-2);transition:background .35s,color .35s}
 .toggle button[aria-pressed="true"]{background:var(--cocoa);color:var(--ivory)}
-.mcard{background:var(--ivory);border-radius:var(--r-lg);padding:clamp(1.3rem,3vw,2rem);box-shadow:var(--shadow);border:1px solid var(--line)}
-.mcard>div{display:grid;gap:1.05rem;transition:opacity .3s,transform .45s var(--ease)}
-.mcard.swap>div{opacity:0;transform:translateY(10px)}
-.mc-head{display:flex;gap:1rem;align-items:center}
-.mc-head img{width:70px;height:70px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--ivory),0 0 0 4px var(--sand)}
-.mc-head h3{font-family:var(--f-display);font-weight:400;font-size:2rem;line-height:1}
-.mc-head p{font-size:.8rem;color:var(--cocoa-3);margin-top:.2rem}
-.mc-foot{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;border-top:1px dashed var(--line-2);padding-top:1rem}
-.from{font-size:.76rem;color:var(--cocoa-3)}
-.from strong{display:block;font-family:var(--f-display);font-size:2.1rem;font-weight:400;color:var(--cocoa);line-height:1}
 .k{display:block;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cocoa-3);font-weight:600}
 .v{display:block;font-weight:600;font-size:.95rem;margin-top:.15rem;line-height:1.25}
 
@@ -333,7 +321,7 @@ main{flex:1}
    ===================================================================== */
 .svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2.5vw,2rem)}
 .svc-card{display:grid;gap:1rem;align-content:start}
-.svc-card .arch-img{aspect-ratio:3/4;position:relative;transition:transform .8s var(--ease),box-shadow .8s var(--ease)}
+.svc-card .arch-img{aspect-ratio:1;border-radius:50%;position:relative;transition:transform .8s var(--ease),box-shadow .8s var(--ease)}
 .svc-card .arch-img>img{transition:transform 1.4s var(--ease)}
 .svc-card:hover .arch-img{transform:translateY(-6px)}
 .svc-card:hover .arch-img>img{transform:scale(1.05)}
@@ -415,34 +403,26 @@ main{flex:1}
 /* =====================================================================
    PROMOS
    ===================================================================== */
-.page[data-page="promos"]{color:var(--ivory)}
-body.promo-bg{background:var(--cocoa)}
-body.promo-bg::after{content:"";position:fixed;inset:0;z-index:0;background:url("imagenes/ui/marmol-dorado.webp") center/cover;opacity:.08;mix-blend-mode:screen;pointer-events:none}
-.dark .eyebrow,.dark .trail,.dark .trail a{color:rgba(255,252,246,.65)}
-.dark .trail b{color:var(--ivory)}
-.dark .back{color:var(--ivory);box-shadow:inset 0 0 0 1px rgba(243,221,164,.35)}
-.dark .back:hover{background:var(--ivory);color:var(--cocoa)}
-.dark .lead{color:rgba(255,252,246,.72)}
 .promo-head{display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap}
 .year{font-family:var(--f-display);font-size:clamp(4.6rem,14vw,11rem);line-height:.8;background:linear-gradient(180deg,#F8E6B4,#D9AE5B 45%,#8C6118);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.04em}
 .week{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:clamp(2rem,5vw,3rem)}
-.pday{position:relative;border-radius:var(--r-lg);padding:1.6rem;background:rgba(255,252,246,.04);border:1px solid rgba(243,221,164,.18);display:flex;flex-direction:column;gap:1rem;min-height:290px;transition:transform .6s var(--ease),border-color .4s,background .4s}
-.pday:hover{transform:translateY(-6px);border-color:rgba(243,221,164,.5)}
-.pday .dn{font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;font-weight:600;color:var(--gold-3)}
+.pday{position:relative;border-radius:var(--r-lg);padding:1.6rem;background:var(--ivory);border:1px solid var(--line);display:flex;flex-direction:column;gap:1rem;min-height:290px;transition:transform .6s var(--ease),border-color .4s,box-shadow .6s var(--ease)}
+.pday:hover{transform:translateY(-6px);border-color:rgba(176,127,42,.4);box-shadow:0 30px 50px -32px rgba(43,29,22,.45)}
+.pday .dn{font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;font-weight:600;color:var(--gold)}
 .pday .big{font-family:var(--f-display);font-size:clamp(4rem,8.5vw,6.2rem);line-height:.85;letter-spacing:-.03em}
 .pday .big sup{font-size:.4em;vertical-align:top}
-.pday p{font-size:.9rem;color:rgba(255,252,246,.75);margin-top:auto}
-.pday .btn{align-self:flex-start;--bg:rgba(255,252,246,.1);--fg:var(--ivory);box-shadow:inset 0 0 0 1px rgba(243,221,164,.35)}
-.pday .today{position:absolute;top:1rem;right:1.3rem;font-family:var(--f-script);font-size:2rem;color:var(--gold-2);display:none}
-.pday.is-today{border-color:var(--gold-2);background:linear-gradient(160deg,rgba(217,174,91,.22),rgba(255,252,246,.04))}
+.pday p{font-size:.9rem;color:var(--cocoa-2);margin-top:auto}
+.pday .btn{align-self:flex-start;--bg:transparent;--fg:var(--cocoa);box-shadow:inset 0 0 0 1px var(--line-2)}
+.pday .today{position:absolute;top:1rem;right:1.3rem;font-family:var(--f-script);font-size:2rem;color:var(--gold);display:none}
+.pday.is-today{border-color:var(--gold-2);background:linear-gradient(160deg,rgba(243,221,164,.45),var(--ivory) 60%)}
 .pday.is-today .today{display:block}
-.pextra{display:flex;gap:1.2rem;align-items:center;margin-top:1rem;border-radius:var(--r-lg);padding:1.2rem 1.4rem;background:rgba(255,252,246,.04);border:1px solid rgba(243,221,164,.18);transition:background .4s}
-.pextra:hover{background:rgba(255,252,246,.08)}
-.pextra img{width:80px;flex:none;filter:drop-shadow(0 12px 14px rgba(0,0,0,.35))}
+.pextra{display:flex;gap:1.2rem;align-items:center;margin-top:1rem;border-radius:var(--r-lg);padding:1.2rem 1.4rem;background:var(--ivory);border:1px solid var(--line);transition:border-color .4s}
+.pextra:hover{border-color:rgba(176,127,42,.4)}
+.pextra img{width:80px;flex:none;filter:drop-shadow(0 12px 14px rgba(76,48,18,.3))}
 .pextra h3{font-family:var(--f-display);font-weight:400;font-size:1.45rem;line-height:1.1}
-.pextra p{font-size:.85rem;color:rgba(255,252,246,.7)}
-.pextra .link-u{color:var(--gold-3);margin-top:.35rem}
-.vig{margin-top:1.6rem;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,252,246,.55)}
+.pextra p{font-size:.85rem;color:var(--cocoa-2)}
+.pextra .link-u{color:var(--gold);margin-top:.35rem}
+.vig{margin-top:1.6rem;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cocoa-3)}
 
 /* =====================================================================
    CUIDADOS
@@ -472,9 +452,15 @@ body.promo-bg::after{content:"";position:fixed;inset:0;z-index:0;background:url(
 /* =====================================================================
    CONÓCENOS
    ===================================================================== */
-.about{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,6vw,6rem);align-items:center}
-.about .arch-img{max-width:380px;width:100%;justify-self:center}
-.about-copy{display:grid;gap:1.6rem}
+.about{max-width:680px;display:grid;gap:clamp(1.8rem,4vw,2.6rem)}
+.about-head{display:grid;gap:1rem;justify-items:center;text-align:center}
+.about-head .title .script{display:block;margin:0;transform:none;font-size:.9em;line-height:1.1}
+.about-head .lead{text-align:center}
+.social-row{display:flex;align-items:center;justify-content:center;gap:1rem}
+.twinkles{position:relative;width:34px;height:34px}
+.twinkles img{position:absolute;width:22px;right:0;top:4px;animation:twinkle 4s ease-in-out infinite}
+.twinkles img+img{width:12px;right:22px;top:0;animation-delay:-2s;opacity:.85}
+.twinkles.r{transform:scaleX(-1)}
 .branches{list-style:none;border-top:1px solid var(--line)}
 .branches li{display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;padding:1rem 0;border-bottom:1px solid var(--line)}
 .branches li>img{width:30px}
@@ -550,9 +536,9 @@ select.input{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http:
    PIE + FLOTANTES
    ===================================================================== */
 .site-footer{border-top:1px solid var(--line);padding:2rem 0;background:var(--paper)}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;font-size:.78rem;color:var(--cocoa-3)}
-.foot .brand b{font-size:1.6rem}
-.foot .socials a{width:38px;height:38px}
+.foot{display:grid;justify-items:center;gap:.35rem;text-align:center}
+.foot-name{font-family:var(--f-script);font-size:2.1rem;line-height:1;color:var(--cocoa)}
+.foot-dev{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cocoa-3)}
 .to-top{position:fixed;right:clamp(1rem,2vw,1.6rem);bottom:clamp(1rem,2vw,1.6rem);z-index:50;width:46px;height:46px;border-radius:50%;background:var(--ivory);box-shadow:0 8px 20px -8px rgba(43,29,22,.4),inset 0 0 0 1px var(--line);display:grid;place-items:center;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .4s,transform .5s var(--ease)}
 .to-top.show{opacity:1;transform:none;pointer-events:auto}
 .to-top .ring{position:absolute;inset:0;transform:rotate(-90deg)}
@@ -566,7 +552,7 @@ select.input{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http:
 @media (max-width:1020px){
   .nav,.header-cta .btn{display:none}
   .menu-btn{display:block}
-  .hero-grid,.map,.pz,.svc,.faq-grid,.agenda,.about{grid-template-columns:minmax(0,1fr)}
+  .hero-grid,.pz,.svc,.faq-grid,.agenda{grid-template-columns:minmax(0,1fr)}
   .hero{min-height:auto}
   .hero-art{max-width:380px;order:-1}
   .pz-media,.svc-media,.care,.ticket{position:relative;top:0}
@@ -588,18 +574,15 @@ select.input{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http:
   .pcard h4{font-size:1.2rem}
   .price{font-size:1.35rem}
   .dots{display:none}
-  .ear{max-width:300px}
+  .ear{max-width:320px}
   .cat-foot,.week,.values,.svc-grid{grid-template-columns:minmax(0,1fr)}
   .svc-card{grid-template-columns:120px 1fr;align-items:center;gap:1rem}
-  .svc-card .arch-img{aspect-ratio:3/4}
   .pz-media,.svc-media{max-width:300px}
   .pday{min-height:auto}
   .row2,.when{grid-template-columns:minmax(0,1fr)}
   .slots{grid-template-columns:repeat(4,1fr)}
   .branches li{grid-template-columns:auto 1fr}
   .branches .acts{grid-column:2;justify-content:flex-start}
-  .about .arch-img{max-width:260px}
-  .foot{justify-content:center;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
@@ -673,7 +656,6 @@ select.input{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http:
             <span class="line"><span><em>perforación.<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 70 4, 160 4, 297 10"/></svg></em></span></span>
           </h1>
           <span class="script hero-sign fade d1">¡Toca ponerte brillo!</span>
-          <p class="lead fade d1">Aguja estéril de uso único y joyería en titanio grado implante.</p>
           <div class="hero-actions fade d2">
             <a href="#catalogo" class="btn btn-gold sparkle">Explorar catálogo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a href="#agenda" class="btn btn-ghost">Agenda tu cita</a>
@@ -694,9 +676,7 @@ select.input{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http:
   <section class="page" data-page="catalogo" aria-label="Catálogo">
     <div class="wrap">
       <header class="page-head">
-        <span class="eyebrow">Fichas individuales</span>
         <h1 class="display title">Catálogo <span class="script">de piercing</span></h1>
-        <p class="lead">Precio por orificio: joya básica + servicio de perforación.</p>
       </header>
       <div class="cat-bar">
         <div class="chips" id="chips" role="group" aria-label="Zona del cuerpo"></div>
@@ -706,24 +686,27 @@ select.input{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http:
           <button type="button" data-mat="color" aria-pressed="false">Color</button>
           <button type="button" data-mat="titanio" aria-pressed="true">Titanio</button>
         </div>
-      </div>
-
-      <div class="map" id="map">
-        <div class="ear" id="ear"><img src="imagenes/ui/foto-oreja-recorte.webp" alt="Oreja con los puntos de perforación" width="498" height="743"></div>
-        <div class="map-side">
-          <h2 class="display">Encuentra tu lugar <span class="script">en la oreja</span></h2>
-          <div class="toggle" id="ear-zones" role="group" aria-label="Zona de la oreja">
-            <button type="button" data-ez="todas" aria-pressed="true">Todas</button>
-            <button type="button" data-ez="alta" aria-pressed="false">Alta</button>
-            <button type="button" data-ez="media" aria-pressed="false">Media</button>
-            <button type="button" data-ez="baja" aria-pressed="false">Baja</button>
-          </div>
-          <div class="mcard" id="mcard" aria-live="polite"><div id="mcard-in"></div></div>
+        <div class="seg" id="view" role="group" aria-label="Vista" hidden>
+          <span class="pill" aria-hidden="true"></span>
+          <button type="button" data-view="mapa" aria-pressed="true">Mapa</button>
+          <button type="button" data-view="mosaico" aria-pressed="false">Mosaico</button>
         </div>
       </div>
 
-      <div class="cat-meta"><p id="cat-count"></p><p id="cat-mat"></p></div>
-      <div class="grid" id="grid"></div>
+      <div class="ear-tools" id="ear-tools" hidden>
+        <div class="toggle" id="ear-zones" role="group" aria-label="Zona de la oreja">
+          <button type="button" data-ez="todas" aria-pressed="true">Todas</button>
+          <button type="button" data-ez="alta" aria-pressed="false">Alta</button>
+          <button type="button" data-ez="media" aria-pressed="false">Media</button>
+          <button type="button" data-ez="baja" aria-pressed="false">Baja</button>
+        </div>
+      </div>
+      <div class="map" id="map" hidden>
+        <div class="ear" id="ear"><img src="imagenes/ui/foto-oreja-recorte.webp" alt="Oreja con los puntos de perforación" width="498" height="743"></div>
+      </div>
+
+      <div id="tiles"><div class="cat-meta"><p id="cat-count"></p><p id="cat-mat"></p></div>
+      <div class="grid" id="grid"></div></div>
       <div class="cat-foot">
         <div><strong>Acero color</strong>Dorado, negro, tornasol o rosado (pezón: solo dorado).</div>
         <div><strong>Pieza de diseño</strong>Modelos en tienda: costo de la pieza + servicio indicado en cada ficha.</div>
@@ -748,11 +731,11 @@ select.input{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http:
           <div class="txt"><span class="kick">26 fichas · 6 zonas</span><h2>Perforaciones</h2><p>Oreja, nariz, labio, ceja, ombligo y pezón.</p><span class="link-u">Ver servicio →</span></div>
         </a>
         <a class="svc-card" href="#servicio/diseno" data-reveal style="--d:1">
-          <div class="arch-img paper"><img src="imagenes/ui/foto-orejas-manos.webp" alt="Dos orejas con diseño de joyería" loading="lazy"></div>
+          <div class="arch-img paper"><img src="imagenes/ui/foto-orejas-manos.webp" alt="Dos orejas con diseño de joyería" loading="lazy" style="width:72%"></div>
           <div class="txt"><span class="kick">By Vanya G.</span><h2>Diseño de oreja</h2><p>Tres zonas, tres joyas de titanio y asesoría.</p><span class="link-u">Ver servicio →</span></div>
         </a>
         <a class="svc-card" href="#servicio/bebes" data-reveal style="--d:2">
-          <div class="arch-img paper olive"><img src="imagenes/ui/oro-bebe.webp" alt="" loading="lazy" style="width:64%"></div>
+          <div class="arch-img paper olive"><img src="imagenes/ui/oro-bebe.webp" alt="" loading="lazy" style="width:56%"></div>
           <div class="txt"><span class="kick">Solo bajo cita</span><h2>Bebés</h2><p>Los primeros aretes, con cánula y lidocaína.</p><span class="link-u">Ver servicio →</span></div>
         </a>
       </div>
@@ -835,7 +818,7 @@ select.input{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http:
   </section>
 
   <!-- ============ PROMOS ============ -->
-  <section class="page dark" data-page="promos" aria-label="Promos">
+  <section class="page" data-page="promos" aria-label="Promos">
     <div class="wrap">
       <div class="promo-head">
         <header class="page-head" style="margin:0">
@@ -862,7 +845,6 @@ select.input{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http:
   <section class="page" data-page="cuidados" aria-label="Dudas y cuidados">
     <div class="wrap">
       <header class="page-head">
-        <span class="eyebrow">Antes y después</span>
         <h1 class="display title">Dudas <span class="script">y cuidados</span></h1>
       </header>
       <div class="faq-grid">
@@ -894,24 +876,24 @@ select.input{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http:
   <!-- ============ CONÓCENOS ============ -->
   <section class="page" data-page="conocenos" aria-label="Conócenos">
     <div class="wrap about">
-      <div class="arch-img paper"><img src="imagenes/ui/logo-estrella.webp" alt="@ponteabrillar" loading="lazy" style="width:70%"></div>
-      <div class="about-copy">
-        <header class="page-head" style="margin:0">
-          <span class="eyebrow">Conócenos</span>
-          <h1 class="display title">Tu estudio <span class="script">de confianza</span></h1>
-          <p class="lead">Un equipo de 3 perforador@s en San Luis Potosí y Cd. Valles. Te acompañamos desde elegir tu pieza hasta que sana.</p>
-        </header>
-        <ul class="branches">
-          <li><img src="imagenes/ui/oro-pin.webp" alt=""><div><b>Carranza</b><small>Av. Venustiano Carranza 484, Centro, SLP</small></div><div class="acts"><a class="link-u" href="https://maps.app.goo.gl/HzUTRcbvBWY4JPZF8" target="_blank" rel="noopener">Mapa ↗</a><a class="link-u" href="#agenda" data-branch-pick="Carranza">Agendar →</a></div></li>
-          <li><img src="imagenes/ui/oro-pin.webp" alt=""><div><b>El Dorado</b><small>Plaza El Dorado, SLP</small></div><div class="acts"><a class="link-u" href="https://maps.app.goo.gl/A5idihHAZmfjdPCa7" target="_blank" rel="noopener">Mapa ↗</a><a class="link-u" href="#agenda" data-branch-pick="Plaza El Dorado">Agendar →</a></div></li>
-          <li><img src="imagenes/ui/oro-pin.webp" alt=""><div><b>Cd. Valles</b><small>Ubicación por WhatsApp</small></div><div class="acts"><a class="link-u" href="https://wa.me/525653317595?text=Hola%2C%20%C2%BFme%20comparten%20la%20ubicaci%C3%B3n%20de%20Cd.%20Valles%3F" target="_blank" rel="noopener">Ubicación ↗</a><a class="link-u" href="#agenda" data-branch-pick="Ciudad Valles">Agendar →</a></div></li>
-        </ul>
+      <header class="about-head">
+        <h1 class="display title">Tu estudio<span class="script">de confianza</span></h1>
+        <p class="lead">Te acompañamos desde elegir tu pieza hasta que sana.</p>
+      </header>
+      <ul class="branches">
+        <li><img src="imagenes/ui/oro-pin.webp" alt=""><div><b>Carranza</b><small>Av. Venustiano Carranza 484, Centro, SLP</small></div><div class="acts"><a class="link-u" href="https://maps.app.goo.gl/HzUTRcbvBWY4JPZF8" target="_blank" rel="noopener">Mapa ↗</a><a class="link-u" href="#agenda" data-branch-pick="Carranza">Agendar →</a></div></li>
+        <li><img src="imagenes/ui/oro-pin.webp" alt=""><div><b>El Dorado</b><small>Plaza El Dorado, SLP</small></div><div class="acts"><a class="link-u" href="https://maps.app.goo.gl/A5idihHAZmfjdPCa7" target="_blank" rel="noopener">Mapa ↗</a><a class="link-u" href="#agenda" data-branch-pick="Plaza El Dorado">Agendar →</a></div></li>
+        <li><img src="imagenes/ui/oro-pin.webp" alt=""><div><b>Cd. Valles</b><small>Ubicación por WhatsApp</small></div><div class="acts"><a class="link-u" href="https://wa.me/525653317595?text=Hola%2C%20%C2%BFme%20comparten%20la%20ubicaci%C3%B3n%20de%20Cd.%20Valles%3F" target="_blank" rel="noopener">Ubicación ↗</a><a class="link-u" href="#agenda" data-branch-pick="Ciudad Valles">Agendar →</a></div></li>
+      </ul>
+      <div class="social-row">
+        <span class="twinkles" aria-hidden="true"><img src="imagenes/ui/oro-estrella.webp" alt=""><img src="imagenes/ui/oro-estrella.webp" alt=""></span>
         <div class="socials">
           <a href="https://www.instagram.com/ponteabrillar_perforaciones" target="_blank" rel="noopener" aria-label="Instagram"><img src="imagenes/ui/red-instagram.webp" alt="" loading="lazy"></a>
           <a href="https://www.tiktok.com/@ponteabrillar_perfo" target="_blank" rel="noopener" aria-label="TikTok"><img src="imagenes/ui/red-tiktok.webp" alt="" loading="lazy"></a>
           <a href="https://www.facebook.com/share/1GJuobUULb/" target="_blank" rel="noopener" aria-label="Facebook"><img src="imagenes/ui/red-facebook.webp" alt="" loading="lazy"></a>
           <a href="https://wa.me/525653317595" target="_blank" rel="noopener" aria-label="WhatsApp"><img src="imagenes/ui/red-whatsapp.webp" alt="" loading="lazy"></a>
         </div>
+        <span class="twinkles r" aria-hidden="true"><img src="imagenes/ui/oro-estrella.webp" alt=""><img src="imagenes/ui/oro-estrella.webp" alt=""></span>
       </div>
     </div>
   </section>
@@ -992,15 +974,7 @@ select.input{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http:
 </main>
 
 <footer class="site-footer">
-  <div class="wrap foot">
-    <a href="#inicio" class="brand"><img src="imagenes/ui/oro-estrella.webp" alt="" width="22" height="30"><span><b>Ponte a Brillar</b></span></a>
-    <div class="socials">
-      <a href="https://www.instagram.com/ponteabrillar_perforaciones" target="_blank" rel="noopener" aria-label="Instagram"><img src="imagenes/ui/red-instagram.webp" alt="" loading="lazy"></a>
-      <a href="https://www.tiktok.com/@ponteabrillar_perfo" target="_blank" rel="noopener" aria-label="TikTok"><img src="imagenes/ui/red-tiktok.webp" alt="" loading="lazy"></a>
-      <a href="https://www.facebook.com/share/1GJuobUULb/" target="_blank" rel="noopener" aria-label="Facebook"><img src="imagenes/ui/red-facebook.webp" alt="" loading="lazy"></a>
-    </div>
-    <span>Estudio de Soluciones Digitales 2026</span>
-  </div>
+  <div class="wrap foot"><span class="foot-name">Ponte a Brillar</span><span class="foot-dev">Estudio de Soluciones Digitales · 2026</span></div>
 </footer>
 
 <button type="button" class="to-top" id="to-top" aria-label="Volver arriba"><svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -1187,12 +1161,10 @@ function route() {
   $$("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === r.nav));
   const crumbs = $("#crumbs");
   crumbs.hidden = r.page === "inicio";
-  crumbs.classList.toggle("dark", r.page === "promos");
   if (r.trail) {
     $("#back").href = r.up;
     $("#trail").innerHTML = `<a href="#inicio">Inicio</a>` + r.trail.map(([t, h]) => `<i>/</i>` + (h ? `<a href="${h}">${t}</a>` : `<b>${t}</b>`)).join("");
   }
-  document.body.classList.toggle("promo-bg", r.page === "promos");
   document.title = r.page === "inicio" ? "Ponte a Brillar · Perforaciones" : `${(r.trail.at(-1) || [""])[0]} · Ponte a Brillar`;
   if (changed) { scrollTo({ top: 0, behavior: "instant" }); current = r.page; }
   setMenu(false); onScroll();
@@ -1237,8 +1209,8 @@ $$("[data-reveal]").forEach(el => revealObs.observe(el));
 /* =====================================================================
    CATÁLOGO
    ===================================================================== */
-const cat = { zone: "oreja", mat: "titanio", ear: "todas" };
-const grid = $("#grid");
+const cat = { zone: "oreja", mat: "titanio", ear: "todas", view: "mapa" };
+const grid = $("#grid"), seg = $("#seg");
 
 $("#chips").innerHTML = [{ id: "todas", label: "Todas" }, ...ZONES].map(z => {
   const n = z.id === "todas" ? CATALOG.length : CATALOG.filter(c => c.g === z.id).length;
@@ -1266,11 +1238,16 @@ function renderCatalog() {
   const where = cat.zone === "todas" ? "en total" : "en " + zoneOf(cat.zone).label.toLowerCase() + (cat.zone === "oreja" && cat.ear !== "todas" ? ` · zona ${cat.ear}` : "");
   $("#cat-count").innerHTML = `<strong>${n}</strong> perforaci${n === 1 ? "ón" : "ones"} ${where}`;
   $("#cat-mat").textContent = "Precios en " + MATS[cat.mat].long.toLowerCase();
-  $("#map").hidden = cat.zone !== "oreja";
+  const isEar = cat.zone === "oreja";
+  $("#seg").hidden = isEar; $("#view").hidden = !isEar; $("#ear-tools").hidden = !isEar;
+  $("#map").hidden = !(isEar && cat.view === "mapa");
+  $("#tiles").hidden = isEar && cat.view === "mapa";
+  requestAnimationFrame(movePill);
 }
 function setZone(zone) {
   const changed = zone !== cat.zone || !grid.children.length;
   cat.zone = zone;
+  if (zone === "oreja" && cat.mat !== "titanio") { cat.mat = "titanio"; $$("button", seg).forEach(x => x.setAttribute("aria-pressed", x.dataset.mat === "titanio")); }
   $$(".zchip").forEach(b => b.setAttribute("aria-pressed", b.dataset.zone === zone));
   if (changed) renderCatalog();
 }
@@ -1281,8 +1258,15 @@ $("#chips").addEventListener("click", e => {
   b.scrollIntoView({ block: "nearest", inline: "center", behavior: reduced ? "auto" : "smooth" });
 });
 
-const seg = $("#seg"), pill = $(".pill", seg);
-function movePill() { const b = $(`[data-mat="${cat.mat}"]`, seg); if (!b.offsetWidth) return; pill.style.left = b.offsetLeft + "px"; pill.style.width = b.offsetWidth + "px"; }
+function movePill() {
+  [seg, $("#view")].forEach(s => { const b = $('[aria-pressed="true"]', s), pl = $(".pill", s); if (!b || !b.offsetWidth) return; pl.style.left = b.offsetLeft + "px"; pl.style.width = b.offsetWidth + "px"; });
+}
+$("#view").addEventListener("click", e => {
+  const b = e.target.closest("[data-view]"); if (!b) return;
+  cat.view = b.dataset.view;
+  $$("[data-view]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderCatalog();
+});
 seg.addEventListener("click", e => {
   const b = e.target.closest("[data-mat]"); if (!b) return;
   cat.mat = b.dataset.mat;
@@ -1293,40 +1277,22 @@ seg.addEventListener("click", e => {
 addEventListener("resize", movePill);
 document.fonts && document.fonts.ready.then(movePill);
 
-/* Mapa de la oreja: puntos sin nombre, la información aparece en la tarjeta */
-const ear = $("#ear"), mcard = $("#mcard");
+/* Mapa de la oreja: cada punto lleva a su ficha */
+const ear = $("#ear");
 EAR.forEach((s, i) => {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "spot"; b.dataset.spot = s.id; b.dataset.z = s.z;
-  b.style.cssText = `left:${s.x}%;top:${s.y}%;--i:${i}`;
-  b.setAttribute("aria-label", byId(s.id).n);
-  ear.appendChild(b);
+  const a = document.createElement("a");
+  a.className = "spot"; a.href = "#pieza/" + s.id; a.dataset.z = s.z;
+  a.style.cssText = `left:${s.x}%;top:${s.y}%;--i:${i}`;
+  a.setAttribute("aria-label", byId(s.id).n);
+  ear.appendChild(a);
 });
-function showSpot(id, anim = true) {
-  const c = byId(id);
-  $$(".spot").forEach(s => s.classList.toggle("on", s.dataset.spot === id));
-  const draw = () => {
-    $("#mcard-in").innerHTML = `
-      <div class="mc-head"><img src="${IMG + c.img}" alt=""><div><h3>${c.n}</h3><p>${c.z}</p></div></div>
-      ${painHTML(c.d)}
-      <div class="specs"><div><span class="k">Cicatriza</span><span class="v">${c.t}</span></div><div><span class="k">Pieza inicial</span><span class="v">${c.pieza}</span></div></div>
-      <div class="mc-foot"><div class="from">Desde<strong>${money(Math.min(...Object.values(c.p)))}</strong></div><a class="btn btn-sm" href="#pieza/${c.id}">Ver ficha ${ARROW}</a></div>`;
-  };
-  if (!anim || reduced) return draw();
-  mcard.classList.add("swap");
-  setTimeout(() => { draw(); mcard.classList.remove("swap"); }, 200);
-}
-ear.addEventListener("click", e => { const b = e.target.closest(".spot"); if (b) showSpot(b.dataset.spot); });
 $("#ear-zones").addEventListener("click", e => {
   const b = e.target.closest("[data-ez]"); if (!b) return;
   cat.ear = b.dataset.ez;
   $$("[data-ez]").forEach(x => x.setAttribute("aria-pressed", x === b));
   $$(".spot").forEach(s => s.classList.toggle("dim", cat.ear !== "todas" && s.dataset.z !== cat.ear));
-  const on = $(".spot.on");
-  if (cat.ear !== "todas" && (!on || on.dataset.z !== cat.ear)) showSpot(EAR.find(s => s.z === cat.ear).id);
   renderCatalog();
 });
-showSpot("helix", false);
 
 /* =====================================================================
    FICHA (página propia)
